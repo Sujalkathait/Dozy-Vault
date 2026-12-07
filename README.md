@@ -5,7 +5,7 @@
 **Author:** [Sujal Kathait (@Sujalkathait)](https://github.com/Sujalkathait)
 
 **Live Demo:**
-- **Cloudflare Workers:** [https://dozylist.sujalkathait.workers.dev/](https://dozylist.sujalkathait.workers.dev/)
+- **Cloudflare Workers:** https://dozyvault.sujalkathait.workers.dev/
 
 
 A full-stack **Password & Locked Link Manager** built with **Node.js**, **Express 5**, **EJS**, **MongoDB Atlas**, **Cloudflare Workers**, and **Vercel**, featuring **JWT session authentication**, **AES-256-GCM encryption at rest**, **Master-Password-locked credentials & URLs**, and a clean monochrome interface.
