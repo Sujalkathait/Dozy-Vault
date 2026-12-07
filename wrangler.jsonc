@@ -12,7 +12,7 @@
     "binding": "ASSETS"
   },
   "vars": {
-    "DATABASE_NAME": "todo_database",
+    "DATABASE_NAME": "dozyvaultdatabase",
     "NODE_ENV": "production"
   }
 }

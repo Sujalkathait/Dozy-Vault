@@ -6,7 +6,7 @@ import { MongoClient } from 'mongodb';
  */
 export async function withDatabase(env, ctx, fn) {
     const uri = (env.MONGODB_URI || '').trim();
-    const dbName = (env.DATABASE_NAME || env.DB_NAME || 'todo_database').trim();
+    const dbName = (env.DATABASE_NAME || env.DB_NAME || 'dozyvaultdatabase').trim();
 
     if (!uri) {
         throw new Error('MONGODB_URI is not configured in environment/secrets.');

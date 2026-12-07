@@ -1,4 +1,4 @@
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/todo_database?retryWrites=true&w=majority
-DATABASE_NAME=todo_database
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/dozyvaultdatabase?retryWrites=true&w=majority
+DATABASE_NAME=dozyvaultdatabase
 NODE_ENV=development
 JWT_SECRET=replace_with_a_64_char_random_hex_secret

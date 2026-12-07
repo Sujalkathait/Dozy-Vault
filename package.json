@@ -1,5 +1,5 @@
 {
-  "name": "todo-list",
+  "name": "dozy-vault",
   "version": "1.0.0",
   "description": "Dozy Vault — Encrypted Password & Locked Link Manager with JWT authentication (MongoDB Atlas, Express & Cloudflare Workers)",
   "main": "index.js",

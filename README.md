@@ -105,8 +105,8 @@ npm install
 ### 3. Run Locally with Cloudflare Wrangler
 Copy `.dev.vars.example` to `.dev.vars` and fill in your credentials:
 ```env
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/todo_database?retryWrites=true&w=majority
-DATABASE_NAME=todo_database
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/dozyvaultdatabase?retryWrites=true&w=majority
+DATABASE_NAME=dozyvaultdatabase
 NODE_ENV=development
 JWT_SECRET=replace_with_a_64_char_random_hex_secret
 ```
@@ -120,8 +120,8 @@ Open **[http://127.0.0.1:8787](http://127.0.0.1:8787)**.
 Copy `.env.example` to `.env` and fill in your credentials:
 ```env
 PORT=8000
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/todoApp?retryWrites=true&w=majority
-DB_NAME=todoApp
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/dozyvaultdatabase?retryWrites=true&w=majority
+DB_NAME=dozyvaultdatabase
 JWT_SECRET=replace_with_a_64_char_random_hex_secret
 ```
 Start the Express server:

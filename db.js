@@ -3,7 +3,7 @@ const { MongoClient } = require('mongodb');
 
 const url = (process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017').trim();
 const client = new MongoClient(url);
-const dbName = (process.env.DB_NAME || process.env.DATABASE_NAME || 'todoApp').trim();
+const dbName = (process.env.DB_NAME || process.env.DATABASE_NAME || 'dozyvaultdatabase').trim();
 let db;
 let indexesEnsured = false;
 
