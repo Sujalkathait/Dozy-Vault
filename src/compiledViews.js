@@ -24,79 +24,377 @@ function render_navbar(locals = {}) {
     function __append(s) {
         if (s !== undefined && s !== null) __output += s;
     }
-    const { tasks = [], task = null } = locals;
-        ; __append("<header class=\"topbar\">\n    <div class=\"topbar-inner\">\n        <a href=\"/\" class=\"brand\">\n            <span class=\"brand-mark\" aria-hidden=\"true\">\n                <svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M3.5 8.5L6.5 11.5L12.5 4.5\"/>\n                </svg>\n            </span>\n            <span>Dozy</span>\n        </a>\n        <nav class=\"topbar-nav\" aria-label=\"Primary\">\n            <a href=\"/\" class=\"nav-item\">Tasks</a>\n            <a href=\"/add\" class=\"btn btn-primary btn-sm\">\n                <svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                    <path d=\"M8 3.5v9M3.5 8h9\"/>\n                </svg>\n                <span>New task</span>\n            </a>\n        </nav>\n    </div>\n</header>\n")
+    const {
+        user = null,
+        items = [],
+        item = null,
+        error = null,
+        success = null,
+        form = {},
+        csrfToken = '',
+        activePage = '',
+        categories = ['Login', 'Work', 'Finance', 'Developer', 'Personal', 'Other'],
+    } = locals;
+        ; __append("<header class=\"topbar\">\n    <div class=\"topbar-inner\">\n        <a href=\"/\" class=\"brand\">\n            <span class=\"brand-mark\" aria-hidden=\"true\">\n                <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/>\n                    <path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>\n                </svg>\n            </span>\n            <span>Dozy Vault</span>\n        </a>\n        <nav class=\"topbar-nav\" aria-label=\"Primary\">\n            ")
+    ;  if (user && activePage !== 'unlock') { 
+    ; __append("\n                <a href=\"/\" class=\"nav-item ")
+    ; __append(escapeFn( activePage === 'vault' ? 'is-active' : '' ))
+    ; __append("\">Vault</a>\n                <a href=\"/home\" class=\"nav-item ")
+    ; __append(escapeFn( activePage === 'home' ? 'is-active' : '' ))
+    ; __append("\">Overview</a>\n                <a href=\"/add\" class=\"btn btn-primary btn-sm\">\n                    <svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\">\n                        <path d=\"M8 3.5v9M3.5 8h9\"/>\n                    </svg>\n                    <span>New entry</span>\n                </a>\n                <form action=\"/lock\" method=\"POST\" class=\"inline-form\">\n                    <input type=\"hidden\" name=\"_csrf\" value=\"")
+    ; __append(escapeFn( csrfToken ))
+    ; __append("\" />\n                    <button type=\"submit\" class=\"btn btn-ghost btn-sm\" title=\"Lock vault immediately\">\n                        <svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                            <rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/>\n                            <path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>\n                        </svg>\n                        <span>Lock</span>\n                    </button>\n                </form>\n                <form action=\"/logout\" method=\"POST\" class=\"inline-form\">\n                    <input type=\"hidden\" name=\"_csrf\" value=\"")
+    ; __append(escapeFn( csrfToken ))
+    ; __append("\" />\n                    <button type=\"submit\" class=\"nav-item nav-btn\">Sign out</button>\n                </form>\n            ")
+    ;  } else if (user && activePage === 'unlock') { 
+    ; __append("\n                <span class=\"nav-user\">")
+    ; __append(escapeFn( user.email ))
+    ; __append("</span>\n                <form action=\"/logout\" method=\"POST\" class=\"inline-form\">\n                    <input type=\"hidden\" name=\"_csrf\" value=\"")
+    ; __append(escapeFn( csrfToken ))
+    ; __append("\" />\n                    <button type=\"submit\" class=\"btn btn-ghost btn-sm\">Sign out</button>\n                </form>\n            ")
+    ;  } else { 
+    ; __append("\n                <a href=\"/\" class=\"nav-item ")
+    ; __append(escapeFn( activePage === 'home' ? 'is-active' : '' ))
+    ; __append("\">Home</a>\n                <a href=\"https://github.com/Sujalkathait/Dozy-Vault\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"nav-item\">GitHub</a>\n                <a href=\"/login\" class=\"nav-item ")
+    ; __append(escapeFn( activePage === 'login' ? 'is-active' : '' ))
+    ; __append("\">Sign in</a>\n                <a href=\"/register\" class=\"btn btn-primary btn-sm\">Create vault</a>\n            ")
+    ;  } 
+    ; __append("\n        </nav>\n    </div>\n</header>\n")
 
     return __output;
 }
 
-function render_list(locals = {}) {
+function render_footer(locals = {}) {
     let __output = '';
     function __append(s) {
         if (s !== undefined && s !== null) __output += s;
     }
-    const { tasks = [], task = null } = locals;
-        ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Tasks — Dozy</title>\n    <link rel=\"stylesheet\" href=\"/style.css?v=4\">\n</head>\n<body>\n    ")
-    ; __append( include('navbar') )
-    ; __append("\n\n    <main class=\"page\">\n        <div class=\"container\">\n            <div class=\"page-head\">\n                <div>\n                    <h1 class=\"page-title\">Tasks</h1>\n                    <p class=\"page-meta\">\n                        ")
-    ;  const openCount = tasks.filter(t => !t.completed).length; 
+    const {
+        user = null,
+        items = [],
+        item = null,
+        error = null,
+        success = null,
+        form = {},
+        csrfToken = '',
+        activePage = '',
+        categories = ['Login', 'Work', 'Finance', 'Developer', 'Personal', 'Other'],
+    } = locals;
+        ; __append("<footer class=\"site-footer\">\n    <div class=\"site-footer-inner\">\n        <div class=\"footer-credit\">\n            <span>Built by <a href=\"https://github.com/Sujalkathait\" target=\"_blank\" rel=\"noopener noreferrer\">Sujal Kathait</a></span>\n            <span class=\"dot\" aria-hidden=\"true\">·</span>\n            <a href=\"https://github.com/Sujalkathait/Dozy-Vault\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"footer-repo-link\">\n                <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\">\n                    <path d=\"M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z\"/>\n                </svg>\n                <span>GitHub Repository</span>\n            </a>\n        </div>\n\n        <nav class=\"footer-links\" aria-label=\"Footer\">\n            ")
+    ;  if (user && activePage !== 'unlock') { 
+    ; __append("\n                <a href=\"/\">Manage vault</a>\n                <a href=\"/add\">Add entry</a>\n            ")
+    ;  } else if (user && activePage === 'unlock') { 
+    ; __append("\n                <a href=\"/unlock\">Unlock vault</a>\n            ")
+    ;  } else { 
+    ; __append("\n                <a href=\"/login\">Sign in</a>\n                <a href=\"/register\">Create vault</a>\n            ")
+    ;  } 
+    ; __append("\n            <a href=\"/api/health\">API status</a>\n        </nav>\n    </div>\n</footer>\n")
+
+    return __output;
+}
+
+function render_home(locals = {}) {
+    let __output = '';
+    function __append(s) {
+        if (s !== undefined && s !== null) __output += s;
+    }
+    const {
+        user = null,
+        items = [],
+        item = null,
+        error = null,
+        success = null,
+        form = {},
+        csrfToken = '',
+        activePage = '',
+        categories = ['Login', 'Work', 'Finance', 'Developer', 'Personal', 'Other'],
+    } = locals;
+        ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Dozy Vault — Encrypted Password &amp; Link Manager</title>\n    <link rel=\"stylesheet\" href=\"/style.css?v=6\">\n</head>\n<body>\n    ")
+    ; __append( include('navbar', { user, activePage: 'home', csrfToken }) )
+    ; __append("\n\n    <main class=\"page\">\n        <div class=\"container\">\n            <section class=\"home-hero\">\n                <p class=\"eyebrow\">Encrypted Password &amp; Link Vault</p>\n                <h1 class=\"home-title\">Keep passwords encrypted and links locked until you verify.</h1>\n                <p class=\"home-lead\">\n                    Dozy Vault protects your credentials with HS256 JWT sessions, PBKDF2-wrapped vault keys, and AES-256-GCM encryption at rest. Saved URLs are protocol-checked and stay masked until unlocked with your Master Password.\n                </p>\n                <div class=\"home-actions\">\n                    ")
+    ;  if (user) { 
+    ; __append("\n                        <a href=\"/\" class=\"btn btn-primary\">Open vault</a>\n                        <a href=\"/add\" class=\"btn btn-ghost\">New entry</a>\n                    ")
+    ;  } else { 
+    ; __append("\n                        <a href=\"/register\" class=\"btn btn-primary\">Create vault</a>\n                        <a href=\"/login\" class=\"btn btn-ghost\">Sign in</a>\n                    ")
+    ;  } 
+    ; __append("\n                    <a href=\"https://github.com/Sujalkathait/Dozy-Vault\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-link\">Source on GitHub</a>\n                </div>\n            </section>\n\n            <section class=\"spec-section\" aria-labelledby=\"spec-heading\">\n                <h2 class=\"section-label\" id=\"spec-heading\">How your vault is managed</h2>\n                <ol class=\"spec-list\">\n                    <li class=\"spec-row\">\n                        <span class=\"spec-index\">01</span>\n                        <div class=\"spec-body\">\n                            <h3 class=\"spec-title\">JWT authentication with instant session lock</h3>\n                            <p class=\"spec-copy\">Sign in once to receive an HttpOnly HS256 JWT with CSRF verification. Locking your vault clears the unwrapped vault key from the active session until you re-enter your Master Password.</p>\n                        </div>\n                    </li>\n                    <li class=\"spec-row\">\n                        <span class=\"spec-index\">02</span>\n                        <div class=\"spec-body\">\n                            <h3 class=\"spec-title\">AES-256-GCM encryption for every field</h3>\n                            <p class=\"spec-copy\">Titles, usernames, passwords, login links, and notes are each encrypted with unique 12-byte IVs and field-bound AAD. Plaintext credentials are never written to MongoDB.</p>\n                        </div>\n                    </li>\n                    <li class=\"spec-row\">\n                        <span class=\"spec-index\">03</span>\n                        <div class=\"spec-body\">\n                            <h3 class=\"spec-title\">Proper locked link handling</h3>\n                            <p class=\"spec-copy\">Only safe http and https links are accepted. Locked entries redact the full URL and auto-hide revealed credentials after 30 seconds, opening external links with noopener and noreferrer.</p>\n                        </div>\n                    </li>\n                </ol>\n            </section>\n\n            <section class=\"manage-strip\" aria-labelledby=\"manage-heading\">\n                <div class=\"manage-strip-copy\">\n                    <h2 class=\"manage-strip-title\" id=\"manage-heading\">Manage your passwords &amp; links in one place</h2>\n                    <p class=\"manage-strip-meta\">Built by Sujal Kathait · Open-source Node.js, MongoDB &amp; Cloudflare Workers vault.</p>\n                </div>\n                <div class=\"manage-strip-actions\">\n                    <a href=\"")
+    ; __append(escapeFn( user ? '/' : '/login' ))
+    ; __append("\" class=\"btn btn-ghost btn-sm\">")
+    ; __append(escapeFn( user ? 'Manage vault' : 'Open vault' ))
+    ; __append("</a>\n                    <a href=\"https://github.com/Sujalkathait\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"btn btn-ghost btn-sm\">@Sujalkathait</a>\n                </div>\n            </section>\n        </div>\n    </main>\n\n    ")
+    ; __append( include('footer', { user, activePage: 'home' }) )
+    ; __append("\n</body>\n</html>\n")
+
+    return __output;
+}
+
+function render_login(locals = {}) {
+    let __output = '';
+    function __append(s) {
+        if (s !== undefined && s !== null) __output += s;
+    }
+    const {
+        user = null,
+        items = [],
+        item = null,
+        error = null,
+        success = null,
+        form = {},
+        csrfToken = '',
+        activePage = '',
+        categories = ['Login', 'Work', 'Finance', 'Developer', 'Personal', 'Other'],
+    } = locals;
+        ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Sign In — Dozy Vault</title>\n    <link rel=\"stylesheet\" href=\"/style.css?v=6\">\n</head>\n<body>\n    ")
+    ; __append( include('navbar', { user: null, activePage: 'login', csrfToken: '' }) )
+    ; __append("\n\n    <main class=\"page\">\n        <div class=\"container container-narrow\">\n            <div class=\"panel\">\n                <div class=\"auth-header\">\n                    <h1 class=\"panel-title\">Sign in to your vault</h1>\n                    <p class=\"panel-subtitle\">JWT session authentication with AES-256-GCM encrypted passwords and locked links.</p>\n                </div>\n\n                ")
+    ;  if (error) { 
+    ; __append("\n                    <div class=\"alert alert-danger\" role=\"alert\">")
+    ; __append(escapeFn( error ))
+    ; __append("</div>\n                ")
+    ;  } 
+    ; __append("\n                ")
+    ;  if (success) { 
+    ; __append("\n                    <div class=\"alert alert-success\" role=\"status\">")
+    ; __append(escapeFn( success ))
+    ; __append("</div>\n                ")
+    ;  } 
+    ; __append("\n\n                <form action=\"/login\" method=\"POST\" class=\"form-stack\">\n                    <div class=\"field\">\n                        <label for=\"email\">Email address</label>\n                        <input\n                            type=\"email\"\n                            id=\"email\"\n                            name=\"email\"\n                            value=\"")
+    ; __append(escapeFn( form.email || '' ))
+    ; __append("\"\n                            placeholder=\"you@example.com\"\n                            autocomplete=\"email\"\n                            required\n                            autofocus\n                        />\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"masterPassword\">Master password</label>\n                        <div class=\"input-with-action\">\n                            <input\n                                type=\"password\"\n                                id=\"masterPassword\"\n                                name=\"masterPassword\"\n                                placeholder=\"Enter your master password\"\n                                autocomplete=\"current-password\"\n                                required\n                            />\n                            <button type=\"button\" class=\"input-toggle\" data-toggle-password=\"masterPassword\" aria-label=\"Show master password\">\n                                Show\n                            </button>\n                        </div>\n                    </div>\n\n                    <div class=\"form-footer form-footer-between\">\n                        <a href=\"/register\" class=\"text-link\">Create an account</a>\n                        <button type=\"submit\" class=\"btn btn-primary\">Unlock &amp; Sign in</button>\n                    </div>\n                </form>\n            </div>\n        </div>\n    </main>\n    ")
+    ; __append( include('footer', { user: null, activePage: 'login' }) )
+    ; __append("\n    <script src=\"/vault.js?v=6\" defer></script>\n</body>\n</html>\n")
+
+    return __output;
+}
+
+function render_register(locals = {}) {
+    let __output = '';
+    function __append(s) {
+        if (s !== undefined && s !== null) __output += s;
+    }
+    const {
+        user = null,
+        items = [],
+        item = null,
+        error = null,
+        success = null,
+        form = {},
+        csrfToken = '',
+        activePage = '',
+        categories = ['Login', 'Work', 'Finance', 'Developer', 'Personal', 'Other'],
+    } = locals;
+        ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Create Vault — Dozy Vault</title>\n    <link rel=\"stylesheet\" href=\"/style.css?v=6\">\n</head>\n<body>\n    ")
+    ; __append( include('navbar', { user: null, activePage: 'register', csrfToken: '' }) )
+    ; __append("\n\n    <main class=\"page\">\n        <div class=\"container container-narrow\">\n            <div class=\"panel\">\n                <div class=\"auth-header\">\n                    <h1 class=\"panel-title\">Create your encrypted vault</h1>\n                    <p class=\"panel-subtitle\">Your Master Password derives a PBKDF2 key to wrap your personal AES-256-GCM vault key.</p>\n                </div>\n\n                ")
+    ;  if (error) { 
+    ; __append("\n                    <div class=\"alert alert-danger\" role=\"alert\">")
+    ; __append(escapeFn( error ))
+    ; __append("</div>\n                ")
+    ;  } 
+    ; __append("\n\n                <form action=\"/register\" method=\"POST\" class=\"form-stack\">\n                    <div class=\"field\">\n                        <label for=\"name\">Name</label>\n                        <input\n                            type=\"text\"\n                            id=\"name\"\n                            name=\"name\"\n                            value=\"")
+    ; __append(escapeFn( form.name || '' ))
+    ; __append("\"\n                            placeholder=\"Sujal\"\n                            maxlength=\"80\"\n                            autocomplete=\"name\"\n                            required\n                            autofocus\n                        />\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"email\">Email address</label>\n                        <input\n                            type=\"email\"\n                            id=\"email\"\n                            name=\"email\"\n                            value=\"")
+    ; __append(escapeFn( form.email || '' ))
+    ; __append("\"\n                            placeholder=\"you@example.com\"\n                            autocomplete=\"email\"\n                            required\n                        />\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"masterPassword\">Master password <span class=\"optional\">(min 8 characters)</span></label>\n                        <div class=\"input-with-action\">\n                            <input\n                                type=\"password\"\n                                id=\"masterPassword\"\n                                name=\"masterPassword\"\n                                minlength=\"8\"\n                                maxlength=\"256\"\n                                placeholder=\"Choose a strong master password\"\n                                autocomplete=\"new-password\"\n                                data-strength-target=\"master-strength\"\n                                required\n                            />\n                            <button type=\"button\" class=\"input-toggle\" data-toggle-password=\"masterPassword\" aria-label=\"Show master password\">\n                                Show\n                            </button>\n                        </div>\n                        <div class=\"strength-track\" id=\"master-strength\">\n                            <div class=\"strength-bar\"></div>\n                            <span class=\"strength-label\">Enter at least 8 characters</span>\n                        </div>\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"confirmPassword\">Confirm master password</label>\n                        <div class=\"input-with-action\">\n                            <input\n                                type=\"password\"\n                                id=\"confirmPassword\"\n                                name=\"confirmPassword\"\n                                minlength=\"8\"\n                                maxlength=\"256\"\n                                placeholder=\"Re-enter your master password\"\n                                autocomplete=\"new-password\"\n                                required\n                            />\n                            <button type=\"button\" class=\"input-toggle\" data-toggle-password=\"confirmPassword\" aria-label=\"Show confirm password\">\n                                Show\n                            </button>\n                        </div>\n                    </div>\n\n                    <div class=\"form-footer form-footer-between\">\n                        <a href=\"/login\" class=\"text-link\">Already have a vault?</a>\n                        <button type=\"submit\" class=\"btn btn-primary\">Create vault</button>\n                    </div>\n                </form>\n            </div>\n        </div>\n    </main>\n    ")
+    ; __append( include('footer', { user: null, activePage: 'register' }) )
+    ; __append("\n    <script src=\"/vault.js?v=6\" defer></script>\n</body>\n</html>\n")
+
+    return __output;
+}
+
+function render_unlock(locals = {}) {
+    let __output = '';
+    function __append(s) {
+        if (s !== undefined && s !== null) __output += s;
+    }
+    const {
+        user = null,
+        items = [],
+        item = null,
+        error = null,
+        success = null,
+        form = {},
+        csrfToken = '',
+        activePage = '',
+        categories = ['Login', 'Work', 'Finance', 'Developer', 'Personal', 'Other'],
+    } = locals;
+        ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Vault Locked — Dozy Vault</title>\n    <link rel=\"stylesheet\" href=\"/style.css?v=6\">\n</head>\n<body>\n    ")
+    ; __append( include('navbar', { user, activePage: 'unlock', csrfToken }) )
+    ; __append("\n\n    <main class=\"page\">\n        <div class=\"container container-narrow\">\n            <div class=\"panel\">\n                <div class=\"lock-hero\">\n                    <span class=\"lock-hero-icon\" aria-hidden=\"true\">\n                        <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                            <rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/>\n                            <path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>\n                        </svg>\n                    </span>\n                    <div>\n                        <h1 class=\"panel-title\" style=\"margin-bottom: 4px;\">Vault is locked</h1>\n                        <p class=\"panel-subtitle\">The decryption key was purged from this JWT session. Enter your master password to unlock.</p>\n                    </div>\n                </div>\n\n                ")
+    ;  if (error) { 
+    ; __append("\n                    <div class=\"alert alert-danger\" role=\"alert\">")
+    ; __append(escapeFn( error ))
+    ; __append("</div>\n                ")
+    ;  } 
+    ; __append("\n\n                <form action=\"/unlock\" method=\"POST\" class=\"form-stack\">\n                    <input type=\"hidden\" name=\"_csrf\" value=\"")
+    ; __append(escapeFn( csrfToken ))
+    ; __append("\" />\n\n                    <div class=\"field\">\n                        <label for=\"masterPassword\">Master password</label>\n                        <div class=\"input-with-action\">\n                            <input\n                                type=\"password\"\n                                id=\"masterPassword\"\n                                name=\"masterPassword\"\n                                placeholder=\"Enter master password for ")
+    ; __append(escapeFn( user ? user.email : '' ))
+    ; __append("\"\n                                autocomplete=\"current-password\"\n                                required\n                                autofocus\n                            />\n                            <button type=\"button\" class=\"input-toggle\" data-toggle-password=\"masterPassword\" aria-label=\"Show master password\">\n                                Show\n                            </button>\n                        </div>\n                    </div>\n\n                    <div class=\"form-footer\">\n                        <button type=\"submit\" class=\"btn btn-primary\">Unlock vault</button>\n                    </div>\n                </form>\n            </div>\n        </div>\n    </main>\n    ")
+    ; __append( include('footer', { user, activePage: 'unlock' }) )
+    ; __append("\n    <script src=\"/vault.js?v=6\" defer></script>\n</body>\n</html>\n")
+
+    return __output;
+}
+
+function render_vault(locals = {}) {
+    let __output = '';
+    function __append(s) {
+        if (s !== undefined && s !== null) __output += s;
+    }
+    const {
+        user = null,
+        items = [],
+        item = null,
+        error = null,
+        success = null,
+        form = {},
+        csrfToken = '',
+        activePage = '',
+        categories = ['Login', 'Work', 'Finance', 'Developer', 'Personal', 'Other'],
+    } = locals;
+        ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Vault — Dozy Vault</title>\n    <link rel=\"stylesheet\" href=\"/style.css?v=6\">\n</head>\n<body>\n    ")
+    ; __append( include('navbar', { user, activePage: 'vault', csrfToken }) )
+    ; __append("\n\n    <main class=\"page\" data-csrf=\"")
+    ; __append(escapeFn( csrfToken ))
+    ; __append("\" data-vault-dashboard=\"true\">\n        <div class=\"container\">\n            <div class=\"page-head\">\n                <div>\n                    <h1 class=\"page-title\">Vault</h1>\n                    <p class=\"page-meta\">\n                        ")
+    ;  const totalCount = items ? items.length : 0; 
     ; __append("\n                        ")
-    ;  const doneCount = tasks.length - openCount; 
+    ;  const lockedCount = items ? items.filter(i => i.isLocked).length : 0; 
+    ; __append("\n                        ")
+    ;  const linkCount = items ? items.filter(i => i.hasLink).length : 0; 
     ; __append("\n                        <span>")
-    ; __append(escapeFn( openCount ))
-    ; __append(" open</span>\n                        ")
-    ;  if (doneCount > 0) { 
-    ; __append("\n                            <span class=\"dot\" aria-hidden=\"true\">·</span>\n                            <span>")
-    ; __append(escapeFn( doneCount ))
-    ; __append(" done</span>\n                        ")
+    ; __append(escapeFn( totalCount ))
+    ; __append(" ")
+    ; __append(escapeFn( totalCount === 1 ? 'entry' : 'entries' ))
+    ; __append("</span>\n                        <span class=\"dot\" aria-hidden=\"true\">·</span>\n                        <span>")
+    ; __append(escapeFn( lockedCount ))
+    ; __append(" locked</span>\n                        <span class=\"dot\" aria-hidden=\"true\">·</span>\n                        <span>")
+    ; __append(escapeFn( linkCount ))
+    ; __append(" saved ")
+    ; __append(escapeFn( linkCount === 1 ? 'link' : 'links' ))
+    ; __append("</span>\n                        <span class=\"dot\" aria-hidden=\"true\">·</span>\n                        <span>JWT &amp; AES-256-GCM</span>\n                    </p>\n                </div>\n\n                <div class=\"head-actions\">\n                    <button type=\"button\" class=\"btn btn-ghost btn-sm\" id=\"open-generator-btn\">\n                        <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                            <path d=\"M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4\"/>\n                        </svg>\n                        <span>Generator</span>\n                    </button>\n                </div>\n            </div>\n\n            ")
+    ;  if (error) { 
+    ; __append("\n                <div class=\"alert alert-danger\" role=\"alert\">")
+    ; __append(escapeFn( error ))
+    ; __append("</div>\n            ")
     ;  } 
-    ; __append("\n                    </p>\n                </div>\n            </div>\n\n            ")
-    ;  if (tasks && tasks.length > 0) { 
-    ; __append("\n                <ul class=\"task-list\">\n                    ")
-    ;  tasks.forEach(item => { 
-    ; __append("\n                        <li class=\"task-row ")
-    ; __append(escapeFn( item.completed ? 'is-done' : '' ))
-    ; __append("\">\n                            <a href=\"/toggle/")
+    ; __append("\n            ")
+    ;  if (success) { 
+    ; __append("\n                <div class=\"alert alert-success\" role=\"status\">")
+    ; __append(escapeFn( success ))
+    ; __append("</div>\n            ")
+    ;  } 
+    ; __append("\n\n            ")
+    ;  if (items && items.length > 0) { 
+    ; __append("\n                <div class=\"vault-toolbar\">\n                    <div class=\"search-wrap\">\n                        <svg class=\"search-icon\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                            <circle cx=\"11\" cy=\"11\" r=\"8\"/>\n                            <path d=\"m21 21-4.3-4.3\"/>\n                        </svg>\n                        <input\n                            type=\"search\"\n                            id=\"vault-search\"\n                            class=\"search-input\"\n                            placeholder=\"Search by site, username, domain, or category...\"\n                            aria-label=\"Search vault entries\"\n                        />\n                    </div>\n                    <div class=\"filter-pills\" role=\"tablist\" aria-label=\"Filter vault\">\n                        <button type=\"button\" class=\"filter-pill is-active\" data-filter=\"all\">All</button>\n                        <button type=\"button\" class=\"filter-pill\" data-filter=\"locked\">Locked</button>\n                        <button type=\"button\" class=\"filter-pill\" data-filter=\"links\">With links</button>\n                        ")
+    ;  categories.forEach(cat => { 
+    ; __append("\n                            ")
+    ;  if (items.some(i => i.category === cat)) { 
+    ; __append("\n                                <button type=\"button\" class=\"filter-pill\" data-filter=\"cat:")
+    ; __append(escapeFn( cat ))
+    ; __append("\">")
+    ; __append(escapeFn( cat ))
+    ; __append("</button>\n                            ")
+    ;  } 
+    ; __append("\n                        ")
+    ;  }) 
+    ; __append("\n                    </div>\n                </div>\n\n                <ul class=\"vault-list\" id=\"vault-list\">\n                    ")
+    ;  items.forEach(item => { 
+    ; __append("\n                        <li\n                            class=\"vault-row ")
+    ; __append(escapeFn( item.isLocked ? 'is-locked-row' : '' ))
+    ; __append("\"\n                            data-id=\"")
     ; __append(escapeFn( item._id ))
-    ; __append("\" class=\"check-btn ")
-    ; __append(escapeFn( item.completed ? 'is-checked' : '' ))
-    ; __append("\" aria-label=\"")
-    ; __append(escapeFn( item.completed ? 'Mark as incomplete' : 'Mark as complete' ))
-    ; __append("\">\n                                ")
-    ;  if (item.completed) { 
-    ; __append("\n                                    <svg width=\"12\" height=\"12\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                                        <path d=\"M3.5 8.5L6.5 11.5L12.5 4.5\"/>\n                                    </svg>\n                                ")
+    ; __append("\"\n                            data-title=\"")
+    ; __append(escapeFn( item.title ))
+    ; __append("\"\n                            data-locked=\"")
+    ; __append(escapeFn( item.isLocked ? 'true' : 'false' ))
+    ; __append("\"\n                            data-has-link=\"")
+    ; __append(escapeFn( item.hasLink ? 'true' : 'false' ))
+    ; __append("\"\n                            data-category=\"")
+    ; __append(escapeFn( item.category ))
+    ; __append("\"\n                            data-search=\"")
+    ; __append(escapeFn( (item.title + ' ' + (item.usernameDisplay || '') + ' ' + (item.linkHost || '') + ' ' + item.category).toLowerCase() ))
+    ; __append("\"\n                        >\n                            <div class=\"vault-avatar\" aria-hidden=\"true\">\n                                <span>")
+    ; __append(escapeFn( (item.title || '?').trim().charAt(0).toUpperCase() ))
+    ; __append("</span>\n                            </div>\n\n                            <div class=\"vault-content\">\n                                <div class=\"vault-head-line\">\n                                    <span class=\"vault-title\">")
+    ; __append(escapeFn( item.title ))
+    ; __append("</span>\n                                    <span class=\"meta-label\">")
+    ; __append(escapeFn( item.category ))
+    ; __append("</span>\n                                    ")
+    ;  if (item.isLocked) { 
+    ; __append("\n                                        <span class=\"badge badge-locked\">\n                                            <svg width=\"10\" height=\"10\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                                                <rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/>\n                                                <path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>\n                                            </svg>\n                                            <span>Locked</span>\n                                        </span>\n                                    ")
     ;  } 
-    ; __append("\n                            </a>\n\n                            <div class=\"task-content\">\n                                <div class=\"task-title\">")
-    ; __append(escapeFn( item.task ))
-    ; __append("</div>\n                                ")
-    ;  if (item.description && item.description.trim() !== '') { 
-    ; __append("\n                                    <p class=\"task-notes\">")
-    ; __append(escapeFn( item.description ))
-    ; __append("</p>\n                                ")
+    ; __append("\n                                    ")
+    ;  if (item.hasLink && item.linkProtocol) { 
+    ; __append("\n                                        <span class=\"proto-tag ")
+    ; __append(escapeFn( item.linkProtocol === 'http' ? 'proto-warn' : '' ))
+    ; __append("\">")
+    ; __append(escapeFn( item.linkProtocol.toUpperCase() ))
+    ; __append("</span>\n                                    ")
+    ;  } 
+    ; __append("\n                                </div>\n\n                                ")
+    ;  if (item.decryptError) { 
+    ; __append("\n                                    <p class=\"vault-error-note\">Unable to decrypt this record with the current key.</p>\n                                ")
+    ;  } else { 
+    ; __append("\n                                    <div class=\"cred-grid\">\n                                        <div class=\"cred-row\">\n                                            <span class=\"cred-label\">User</span>\n                                            <div class=\"cred-value-wrap\">\n                                                <code class=\"cred-value\" data-role=\"username-display\">")
+    ; __append(escapeFn( item.hasUsername ? item.usernameDisplay : '—' ))
+    ; __append("</code>\n                                                ")
+    ;  if (item.hasUsername) { 
+    ; __append("\n                                                    <div class=\"cred-actions\">\n                                                        <button type=\"button\" class=\"mini-btn\" data-vault-action=\"copy-username\">Copy</button>\n                                                    </div>\n                                                ")
+    ;  } 
+    ; __append("\n                                            </div>\n                                        </div>\n\n                                        <div class=\"cred-row\">\n                                            <span class=\"cred-label\">Pass</span>\n                                            <div class=\"cred-value-wrap\">\n                                                <code class=\"cred-value secret-mask\" data-role=\"password-display\">••••••••••••</code>\n                                                <div class=\"cred-actions\">\n                                                    <button type=\"button\" class=\"mini-btn\" data-vault-action=\"reveal-password\">Reveal</button>\n                                                    <button type=\"button\" class=\"mini-btn\" data-vault-action=\"copy-password\">Copy</button>\n                                                </div>\n                                            </div>\n                                        </div>\n\n                                        ")
+    ;  if (item.hasLink) { 
+    ; __append("\n                                            <div class=\"cred-row\">\n                                                <span class=\"cred-label\">Link</span>\n                                                <div class=\"cred-value-wrap\">\n                                                    <code class=\"cred-value link-mask\" data-role=\"link-display\">")
+    ; __append(escapeFn( item.linkDisplay ))
+    ; __append("</code>\n                                                    <div class=\"cred-actions\">\n                                                        <button type=\"button\" class=\"mini-btn\" data-vault-action=\"reveal-link\">Reveal</button>\n                                                        <button type=\"button\" class=\"mini-btn\" data-vault-action=\"copy-link\">Copy</button>\n                                                        <button type=\"button\" class=\"mini-btn mini-btn-strong\" data-vault-action=\"open-link\">Open</button>\n                                                    </div>\n                                                </div>\n                                            </div>\n                                        ")
+    ;  } 
+    ; __append("\n                                    </div>\n\n                                    ")
+    ;  if (item.hasNotes) { 
+    ; __append("\n                                        <div class=\"notes-block\">\n                                            ")
+    ;  if (item.isLocked) { 
+    ; __append("\n                                                <p class=\"vault-notes-locked\" data-role=\"notes-display\">\n                                                    <span>Encrypted notes locked</span>\n                                                    <button type=\"button\" class=\"mini-btn\" data-vault-action=\"reveal-notes\">Unlock notes</button>\n                                                </p>\n                                            ")
+    ;  } else { 
+    ; __append("\n                                                <p class=\"vault-notes\" data-role=\"notes-display\">")
+    ; __append(escapeFn( item.notesPreview ))
+    ; __append("</p>\n                                            ")
+    ;  } 
+    ; __append("\n                                        </div>\n                                    ")
     ;  } 
     ; __append("\n                                ")
-    ;  if (item.createdAt) { 
-    ; __append("\n                                    <div class=\"task-footer\">\n                                        <time class=\"task-date\" datetime=\"")
-    ; __append(escapeFn( new Date(item.createdAt).toISOString() ))
+    ;  } 
+    ; __append("\n\n                                <div class=\"vault-footer\">\n                                    ")
+    ;  if (item.updatedAt || item.createdAt) { 
+    ; __append("\n                                        ")
+    ;  const dt = new Date(item.updatedAt || item.createdAt); 
+    ; __append("\n                                        <time class=\"task-date\" datetime=\"")
+    ; __append(escapeFn( dt.toISOString() ))
     ; __append("\">\n                                            ")
-    ; __append(escapeFn( new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) ))
-    ; __append("\n                                        </time>\n                                        ")
-    ;  if (item.completed) { 
-    ; __append("\n                                            <span class=\"status-tag\">Done</span>\n                                        ")
+    ; __append(escapeFn( item.updatedAt && item.createdAt && new Date(item.updatedAt).getTime() !== new Date(item.createdAt).getTime() ? 'Updated ' : 'Saved ' ))
+    ; __append(escapeFn( dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) ))
+    ; __append("\n                                        </time>\n                                    ")
     ;  } 
-    ; __append("\n                                    </div>\n                                ")
-    ;  } 
-    ; __append("\n                            </div>\n\n                            <div class=\"row-actions\">\n                                <a href=\"/update/")
-    ; __append(escapeFn( item._id ))
-    ; __append("\" class=\"icon-btn\" aria-label=\"Edit task\" title=\"Edit\">\n                                    <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                                        <path d=\"M12 20h9\"/>\n                                        <path d=\"M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z\"/>\n                                    </svg>\n                                </a>\n                                <a href=\"/delete/")
-    ; __append(escapeFn( item._id ))
-    ; __append("\" class=\"icon-btn icon-btn-danger\" onclick=\"return confirm('Delete this task?')\" aria-label=\"Delete task\" title=\"Delete\">\n                                    <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                                        <path d=\"M3 6h18\"/>\n                                        <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>\n                                        <path d=\"M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/>\n                                    </svg>\n                                </a>\n                            </div>\n                        </li>\n                    ")
-    ;  }) 
-    ; __append("\n                </ul>\n            ")
+    ; __append("\n                                    <span class=\"reveal-timer\" data-role=\"reveal-timer\" hidden></span>\n                                </div>\n                            </div>\n\n                            <div class=\"row-actions\">\n                                ")
+    ;  if (item.isLocked) { 
+    ; __append("\n                                    <button type=\"button\" class=\"icon-btn\" data-vault-action=\"unlock-entry-flag\" title=\"Remove Master Password lock\" aria-label=\"Remove entry lock\">\n                                        <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                                            <rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/>\n                                            <path d=\"M8 11V7a4 4 0 0 1 7.46-2\"/>\n                                        </svg>\n                                    </button>\n                                ")
     ;  } else { 
-    ; __append("\n                <div class=\"empty-box\">\n                    <p class=\"empty-title\">Nothing on your list yet</p>\n                    <p class=\"empty-copy\">Add a task to keep track of what matters today.</p>\n                    <a href=\"/add\" class=\"btn btn-primary\">Add a task</a>\n                </div>\n            ")
+    ; __append("\n                                    <form action=\"/vault/")
+    ; __append(escapeFn( item._id ))
+    ; __append("/lock\" method=\"POST\" class=\"inline-form\">\n                                        <input type=\"hidden\" name=\"_csrf\" value=\"")
+    ; __append(escapeFn( csrfToken ))
+    ; __append("\" />\n                                        <button type=\"submit\" class=\"icon-btn\" title=\"Lock entry with Master Password\" aria-label=\"Lock entry\">\n                                            <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                                                <rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/>\n                                                <path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>\n                                            </svg>\n                                        </button>\n                                    </form>\n                                ")
     ;  } 
-    ; __append("\n        </div>\n    </main>\n</body>\n</html>\n")
+    ; __append("\n\n                                <a href=\"/update/")
+    ; __append(escapeFn( item._id ))
+    ; __append("\" class=\"icon-btn\" aria-label=\"Edit entry\" title=\"Edit\">\n                                    <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                                        <path d=\"M12 20h9\"/>\n                                        <path d=\"M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z\"/>\n                                    </svg>\n                                </a>\n\n                                <button type=\"button\" class=\"icon-btn icon-btn-danger\" data-vault-action=\"delete-entry\" aria-label=\"Delete entry\" title=\"Delete\">\n                                    <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                                        <path d=\"M3 6h18\"/>\n                                        <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>\n                                        <path d=\"M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/>\n                                    </svg>\n                                </button>\n                            </div>\n                        </li>\n                    ")
+    ;  }) 
+    ; __append("\n                </ul>\n\n                <div class=\"empty-box\" id=\"filter-empty-state\" hidden>\n                    <p class=\"empty-title\">No matching entries</p>\n                    <p class=\"empty-copy\">Try another search query or clear the active filter.</p>\n                </div>\n            ")
+    ;  } else { 
+    ; __append("\n                <div class=\"empty-box\">\n                    <p class=\"empty-title\">Your vault is empty</p>\n                    <p class=\"empty-copy\">Save encrypted passwords and locked website links protected by your JWT session and master password.</p>\n                    <a href=\"/add\" class=\"btn btn-primary\">Add first entry</a>\n                </div>\n            ")
+    ;  } 
+    ; __append("\n        </div>\n    </main>\n\n    ")
+    ; __append( include('footer', { user, activePage: 'vault' }) )
+    ; __append("\n\n    <!-- Master Password Unlock Modal -->\n    <div class=\"modal-backdrop\" id=\"unlock-modal\" hidden>\n        <div class=\"modal-card\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"unlock-modal-title\">\n            <div class=\"modal-head\">\n                <h2 class=\"modal-title\" id=\"unlock-modal-title\">Unlock protected entry</h2>\n                <button type=\"button\" class=\"icon-btn\" id=\"unlock-modal-close\" aria-label=\"Close modal\">\n                    <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\">\n                        <path d=\"M18 6 6 18M6 6l12 12\"/>\n                    </svg>\n                </button>\n            </div>\n            <p class=\"modal-copy\" id=\"unlock-modal-copy\">Enter your Master Password to decrypt and access this locked credential.</p>\n            <div class=\"alert alert-danger\" id=\"unlock-modal-error\" hidden></div>\n            <form id=\"unlock-modal-form\" class=\"form-stack\">\n                <div class=\"field\">\n                    <label for=\"unlock-master-password\">Master password</label>\n                    <input\n                        type=\"password\"\n                        id=\"unlock-master-password\"\n                        autocomplete=\"current-password\"\n                        placeholder=\"Enter master password\"\n                        required\n                    />\n                </div>\n                <div class=\"form-footer\">\n                    <button type=\"button\" class=\"btn btn-ghost\" id=\"unlock-modal-cancel\">Cancel</button>\n                    <button type=\"submit\" class=\"btn btn-primary\" id=\"unlock-modal-submit\">Unlock</button>\n                </div>\n            </form>\n        </div>\n    </div>\n\n    <!-- Password Generator Modal -->\n    <div class=\"modal-backdrop\" id=\"generator-modal\" hidden>\n        <div class=\"modal-card\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"generator-modal-title\">\n            <div class=\"modal-head\">\n                <h2 class=\"modal-title\" id=\"generator-modal-title\">Password generator</h2>\n                <button type=\"button\" class=\"icon-btn\" id=\"generator-modal-close\" aria-label=\"Close modal\">\n                    <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\">\n                        <path d=\"M18 6 6 18M6 6l12 12\"/>\n                    </svg>\n                </button>\n            </div>\n            <div class=\"generator-box\">\n                <code class=\"generated-output\" id=\"modal-generated-pw\"></code>\n                <div class=\"generator-controls\">\n                    <label class=\"range-label\">\n                        <span>Length: <strong id=\"modal-pw-length-val\">20</strong></span>\n                        <input type=\"range\" id=\"modal-pw-length\" min=\"12\" max=\"36\" value=\"20\" />\n                    </label>\n                    <div class=\"checkbox-grid\">\n                        <label class=\"check-label\"><input type=\"checkbox\" id=\"modal-pw-upper\" checked /> Uppercase</label>\n                        <label class=\"check-label\"><input type=\"checkbox\" id=\"modal-pw-lower\" checked /> Lowercase</label>\n                        <label class=\"check-label\"><input type=\"checkbox\" id=\"modal-pw-digits\" checked /> Numbers</label>\n                        <label class=\"check-label\"><input type=\"checkbox\" id=\"modal-pw-symbols\" checked /> Symbols</label>\n                    </div>\n                </div>\n                <div class=\"form-footer\">\n                    <button type=\"button\" class=\"btn btn-ghost\" id=\"modal-pw-regen\">Regenerate</button>\n                    <button type=\"button\" class=\"btn btn-primary\" id=\"modal-pw-copy\">Copy password</button>\n                </div>\n            </div>\n        </div>\n    </div>\n\n    <div class=\"toast\" id=\"vault-toast\" role=\"status\" aria-live=\"polite\" hidden></div>\n    <script src=\"/vault.js?v=6\" defer></script>\n</body>\n</html>\n")
 
     return __output;
 }
@@ -106,10 +404,50 @@ function render_add(locals = {}) {
     function __append(s) {
         if (s !== undefined && s !== null) __output += s;
     }
-    const { tasks = [], task = null } = locals;
-        ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>New Task — Dozy</title>\n    <link rel=\"stylesheet\" href=\"/style.css?v=4\">\n</head>\n<body>\n    ")
-    ; __append( include('navbar') )
-    ; __append("\n\n    <main class=\"page\">\n        <div class=\"container\">\n            <a href=\"/\" class=\"back-link\">\n                <svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                    <path d=\"M10 12.5L5.5 8L10 3.5\"/>\n                </svg>\n                <span>Back to tasks</span>\n            </a>\n\n            <div class=\"panel\">\n                <h1 class=\"panel-title\">New task</h1>\n\n                <form action=\"/add\" method=\"POST\" class=\"form-stack\">\n                    <div class=\"field\">\n                        <label for=\"task\">Title</label>\n                        <input\n                            type=\"text\"\n                            id=\"task\"\n                            name=\"task\"\n                            placeholder=\"Finish science notes\"\n                            required\n                            autofocus\n                        />\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"description\">Notes <span class=\"optional\">(optional)</span></label>\n                        <textarea\n                            id=\"description\"\n                            name=\"description\"\n                            rows=\"4\"\n                            placeholder=\"Add details, links, or reminders\"\n                        ></textarea>\n                    </div>\n\n                    <div class=\"form-footer\">\n                        <a href=\"/\" class=\"btn btn-ghost\">Cancel</a>\n                        <button type=\"submit\" class=\"btn btn-primary\">Save task</button>\n                    </div>\n                </form>\n            </div>\n        </div>\n    </main>\n</body>\n</html>\n")
+    const {
+        user = null,
+        items = [],
+        item = null,
+        error = null,
+        success = null,
+        form = {},
+        csrfToken = '',
+        activePage = '',
+        categories = ['Login', 'Work', 'Finance', 'Developer', 'Personal', 'Other'],
+    } = locals;
+        ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>New Entry — Dozy Vault</title>\n    <link rel=\"stylesheet\" href=\"/style.css?v=6\">\n</head>\n<body>\n    ")
+    ; __append( include('navbar', { user, activePage: 'add', csrfToken }) )
+    ; __append("\n\n    <main class=\"page\">\n        <div class=\"container\">\n            <a href=\"/\" class=\"back-link\">\n                <svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                    <path d=\"M10 12.5L5.5 8L10 3.5\"/>\n                </svg>\n                <span>Back to vault</span>\n            </a>\n\n            <div class=\"panel\">\n                <h1 class=\"panel-title\">New encrypted entry</h1>\n\n                ")
+    ;  if (error) { 
+    ; __append("\n                    <div class=\"alert alert-danger\" role=\"alert\">")
+    ; __append(escapeFn( error ))
+    ; __append("</div>\n                ")
+    ;  } 
+    ; __append("\n\n                <form action=\"/add\" method=\"POST\" class=\"form-stack\">\n                    <input type=\"hidden\" name=\"_csrf\" value=\"")
+    ; __append(escapeFn( csrfToken ))
+    ; __append("\" />\n\n                    <div class=\"field-row\">\n                        <div class=\"field field-grow\">\n                            <label for=\"title\">Site or app name</label>\n                            <input\n                                type=\"text\"\n                                id=\"title\"\n                                name=\"title\"\n                                value=\"")
+    ; __append(escapeFn( form.title || '' ))
+    ; __append("\"\n                                placeholder=\"GitHub, Gmail, AWS Console\"\n                                maxlength=\"120\"\n                                required\n                                autofocus\n                            />\n                        </div>\n\n                        <div class=\"field field-category\">\n                            <label for=\"category\">Category</label>\n                            <select id=\"category\" name=\"category\">\n                                ")
+    ;  categories.forEach(cat => { 
+    ; __append("\n                                    <option value=\"")
+    ; __append(escapeFn( cat ))
+    ; __append("\" ")
+    ; __append(escapeFn( (form.category || 'Login') === cat ? 'selected' : '' ))
+    ; __append(">")
+    ; __append(escapeFn( cat ))
+    ; __append("</option>\n                                ")
+    ;  }) 
+    ; __append("\n                            </select>\n                        </div>\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"link\">Saved login link / URL <span class=\"optional\">(encrypted &amp; protocol-locked)</span></label>\n                        <input\n                            type=\"text\"\n                            id=\"link\"\n                            name=\"link\"\n                            value=\"")
+    ; __append(escapeFn( form.link || '' ))
+    ; __append("\"\n                            placeholder=\"https://github.com/login\"\n                            maxlength=\"2048\"\n                        />\n                        <p class=\"field-hint\">Only safe <code>http://</code> and <code>https://</code> URLs are accepted and encrypted with AES-256-GCM.</p>\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"username\">Username or email <span class=\"optional\">(optional)</span></label>\n                        <input\n                            type=\"text\"\n                            id=\"username\"\n                            name=\"username\"\n                            value=\"")
+    ; __append(escapeFn( form.username || '' ))
+    ; __append("\"\n                            placeholder=\"you@example.com\"\n                            maxlength=\"254\"\n                        />\n                    </div>\n\n                    <div class=\"field\">\n                        <div class=\"label-between\">\n                            <label for=\"password\">Password</label>\n                            <button type=\"button\" class=\"mini-btn\" data-generate-into=\"password\">Generate strong password</button>\n                        </div>\n                        <div class=\"input-with-action\">\n                            <input\n                                type=\"password\"\n                                id=\"password\"\n                                name=\"password\"\n                                placeholder=\"Enter or generate a strong password\"\n                                maxlength=\"1024\"\n                                data-strength-target=\"entry-strength\"\n                                required\n                            />\n                            <button type=\"button\" class=\"input-toggle\" data-toggle-password=\"password\" aria-label=\"Show password\">\n                                Show\n                            </button>\n                        </div>\n                        <div class=\"strength-track\" id=\"entry-strength\">\n                            <div class=\"strength-bar\"></div>\n                            <span class=\"strength-label\">Password strength</span>\n                        </div>\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"notes\">Notes <span class=\"optional\">(optional, encrypted)</span></label>\n                        <textarea\n                            id=\"notes\"\n                            name=\"notes\"\n                            rows=\"3\"\n                            maxlength=\"4000\"\n                            placeholder=\"Recovery hints, backup details, or workspace notes\"\n                        >")
+    ; __append(escapeFn( form.notes || '' ))
+    ; __append("</textarea>\n                    </div>\n\n                    <label class=\"lock-toggle-card\">\n                        <input\n                            type=\"checkbox\"\n                            name=\"isLocked\"\n                            value=\"true\"\n                            ")
+    ; __append(escapeFn( form.isLocked === false || form.isLocked === 'false' ? '' : 'checked' ))
+    ; __append("\n                        />\n                        <div class=\"lock-toggle-copy\">\n                            <strong>Lock password &amp; link with Master Password</strong>\n                            <span>Masks the domain/username on the dashboard and requires Master Password re-entry to reveal, copy, open link, edit, or delete.</span>\n                        </div>\n                    </label>\n\n                    <div class=\"form-footer\">\n                        <a href=\"/\" class=\"btn btn-ghost\">Cancel</a>\n                        <button type=\"submit\" class=\"btn btn-primary\">Encrypt &amp; save</button>\n                    </div>\n                </form>\n            </div>\n        </div>\n    </main>\n    ")
+    ; __append( include('footer', { user, activePage: 'add' }) )
+    ; __append("\n    <script src=\"/vault.js?v=6\" defer></script>\n</body>\n</html>\n")
 
     return __output;
 }
@@ -119,26 +457,107 @@ function render_update(locals = {}) {
     function __append(s) {
         if (s !== undefined && s !== null) __output += s;
     }
-    const { tasks = [], task = null } = locals;
-        ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Edit Task — Dozy</title>\n    <link rel=\"stylesheet\" href=\"/style.css?v=4\">\n</head>\n<body>\n    ")
-    ; __append( include('navbar') )
-    ; __append("\n\n    <main class=\"page\">\n        <div class=\"container\">\n            <a href=\"/\" class=\"back-link\">\n                <svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                    <path d=\"M10 12.5L5.5 8L10 3.5\"/>\n                </svg>\n                <span>Back to tasks</span>\n            </a>\n\n            <div class=\"panel\">\n                <h1 class=\"panel-title\">Edit task</h1>\n\n                <form action=\"/update/")
-    ; __append(escapeFn( task._id ))
-    ; __append("\" method=\"POST\" class=\"form-stack\">\n                    <div class=\"field\">\n                        <label for=\"task\">Title</label>\n                        <input\n                            type=\"text\"\n                            id=\"task\"\n                            name=\"task\"\n                            value=\"")
-    ; __append(escapeFn( task.task ))
-    ; __append("\"\n                            required\n                            autofocus\n                        />\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"description\">Notes <span class=\"optional\">(optional)</span></label>\n                        <textarea\n                            id=\"description\"\n                            name=\"description\"\n                            rows=\"4\"\n                        >")
-    ; __append(escapeFn( task.description || '' ))
-    ; __append("</textarea>\n                    </div>\n\n                    <div class=\"form-footer\">\n                        <a href=\"/\" class=\"btn btn-ghost\">Cancel</a>\n                        <button type=\"submit\" class=\"btn btn-primary\">Save changes</button>\n                    </div>\n                </form>\n            </div>\n        </div>\n    </main>\n</body>\n</html>\n")
+    const {
+        user = null,
+        items = [],
+        item = null,
+        error = null,
+        success = null,
+        form = {},
+        csrfToken = '',
+        activePage = '',
+        categories = ['Login', 'Work', 'Finance', 'Developer', 'Personal', 'Other'],
+    } = locals;
+        ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Edit Entry — Dozy Vault</title>\n    <link rel=\"stylesheet\" href=\"/style.css?v=6\">\n</head>\n<body>\n    ")
+    ; __append( include('navbar', { user, activePage: 'update', csrfToken }) )
+    ; __append("\n\n    <main class=\"page\">\n        <div class=\"container\">\n            <a href=\"/\" class=\"back-link\">\n                <svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                    <path d=\"M10 12.5L5.5 8L10 3.5\"/>\n                </svg>\n                <span>Back to vault</span>\n            </a>\n\n            <div class=\"panel\">\n                <h1 class=\"panel-title\">Edit vault entry</h1>\n\n                ")
+    ;  if (error) { 
+    ; __append("\n                    <div class=\"alert alert-danger\" role=\"alert\">")
+    ; __append(escapeFn( error ))
+    ; __append("</div>\n                ")
+    ;  } 
+    ; __append("\n\n                <form action=\"/update/")
+    ; __append(escapeFn( item._id ))
+    ; __append("\" method=\"POST\" class=\"form-stack\">\n                    <input type=\"hidden\" name=\"_csrf\" value=\"")
+    ; __append(escapeFn( csrfToken ))
+    ; __append("\" />\n\n                    <div class=\"field-row\">\n                        <div class=\"field field-grow\">\n                            <label for=\"title\">Site or app name</label>\n                            <input\n                                type=\"text\"\n                                id=\"title\"\n                                name=\"title\"\n                                value=\"")
+    ; __append(escapeFn( item.title ))
+    ; __append("\"\n                                maxlength=\"120\"\n                                required\n                                autofocus\n                            />\n                        </div>\n\n                        <div class=\"field field-category\">\n                            <label for=\"category\">Category</label>\n                            <select id=\"category\" name=\"category\">\n                                ")
+    ;  categories.forEach(cat => { 
+    ; __append("\n                                    <option value=\"")
+    ; __append(escapeFn( cat ))
+    ; __append("\" ")
+    ; __append(escapeFn( item.category === cat ? 'selected' : '' ))
+    ; __append(">")
+    ; __append(escapeFn( cat ))
+    ; __append("</option>\n                                ")
+    ;  }) 
+    ; __append("\n                            </select>\n                        </div>\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"link\">Saved login link / URL <span class=\"optional\">(encrypted &amp; protocol-locked)</span></label>\n                        <input\n                            type=\"text\"\n                            id=\"link\"\n                            name=\"link\"\n                            value=\"")
+    ; __append(escapeFn( item.link || '' ))
+    ; __append("\"\n                            placeholder=\"https://github.com/login\"\n                            maxlength=\"2048\"\n                        />\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"username\">Username or email <span class=\"optional\">(optional)</span></label>\n                        <input\n                            type=\"text\"\n                            id=\"username\"\n                            name=\"username\"\n                            value=\"")
+    ; __append(escapeFn( item.username || '' ))
+    ; __append("\"\n                            maxlength=\"254\"\n                        />\n                    </div>\n\n                    <div class=\"field\">\n                        <div class=\"label-between\">\n                            <label for=\"password\">Password <span class=\"optional\">(leave as-is or replace)</span></label>\n                            <button type=\"button\" class=\"mini-btn\" data-generate-into=\"password\">Generate strong password</button>\n                        </div>\n                        <div class=\"input-with-action\">\n                            <input\n                                type=\"password\"\n                                id=\"password\"\n                                name=\"password\"\n                                value=\"")
+    ; __append(escapeFn( item.password ))
+    ; __append("\"\n                                maxlength=\"1024\"\n                                data-strength-target=\"edit-strength\"\n                                required\n                            />\n                            <button type=\"button\" class=\"input-toggle\" data-toggle-password=\"password\" aria-label=\"Show password\">\n                                Show\n                            </button>\n                        </div>\n                        <div class=\"strength-track\" id=\"edit-strength\">\n                            <div class=\"strength-bar\"></div>\n                            <span class=\"strength-label\">Password strength</span>\n                        </div>\n                    </div>\n\n                    <div class=\"field\">\n                        <label for=\"notes\">Notes <span class=\"optional\">(optional, encrypted)</span></label>\n                        <textarea\n                            id=\"notes\"\n                            name=\"notes\"\n                            rows=\"3\"\n                            maxlength=\"4000\"\n                        >")
+    ; __append(escapeFn( item.notes || '' ))
+    ; __append("</textarea>\n                    </div>\n\n                    <label class=\"lock-toggle-card\">\n                        <input\n                            type=\"checkbox\"\n                            name=\"isLocked\"\n                            value=\"true\"\n                            ")
+    ; __append(escapeFn( item.isLocked ? 'checked' : '' ))
+    ; __append("\n                        />\n                        <div class=\"lock-toggle-copy\">\n                            <strong>Lock password &amp; link with Master Password</strong>\n                            <span>Requires Master Password verification to reveal, copy, open link, edit, or delete.</span>\n                        </div>\n                    </label>\n\n                    <div class=\"form-footer\">\n                        <a href=\"/\" class=\"btn btn-ghost\">Cancel</a>\n                        <button type=\"submit\" class=\"btn btn-primary\">Save encrypted changes</button>\n                    </div>\n                </form>\n            </div>\n        </div>\n    </main>\n    ")
+    ; __append( include('footer', { user, activePage: 'update' }) )
+    ; __append("\n    <script src=\"/vault.js?v=6\" defer></script>\n</body>\n</html>\n")
+
+    return __output;
+}
+
+function render_unlock_entry(locals = {}) {
+    let __output = '';
+    function __append(s) {
+        if (s !== undefined && s !== null) __output += s;
+    }
+    const {
+        user = null,
+        items = [],
+        item = null,
+        error = null,
+        success = null,
+        form = {},
+        csrfToken = '',
+        activePage = '',
+        categories = ['Login', 'Work', 'Finance', 'Developer', 'Personal', 'Other'],
+    } = locals;
+        ; __append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Unlock Entry — Dozy Vault</title>\n    <link rel=\"stylesheet\" href=\"/style.css?v=6\">\n</head>\n<body>\n    ")
+    ; __append( include('navbar', { user, activePage: 'update', csrfToken }) )
+    ; __append("\n\n    <main class=\"page\">\n        <div class=\"container container-narrow\">\n            <a href=\"/\" class=\"back-link\">\n                <svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n                    <path d=\"M10 12.5L5.5 8L10 3.5\"/>\n                </svg>\n                <span>Back to vault</span>\n            </a>\n\n            <div class=\"panel\">\n                <div class=\"lock-hero\">\n                    <span class=\"lock-hero-icon\" aria-hidden=\"true\">\n                        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                            <rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/>\n                            <path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>\n                        </svg>\n                    </span>\n                    <div>\n                        <h1 class=\"panel-title\" style=\"margin-bottom: 4px;\">Unlock \"")
+    ; __append(escapeFn( item ? item.title : 'entry' ))
+    ; __append("\"</h1>\n                        <p class=\"panel-subtitle\">This entry's password and saved link are locked. Verify your Master Password to edit.</p>\n                    </div>\n                </div>\n\n                ")
+    ;  if (error) { 
+    ; __append("\n                    <div class=\"alert alert-danger\" role=\"alert\">")
+    ; __append(escapeFn( error ))
+    ; __append("</div>\n                ")
+    ;  } 
+    ; __append("\n\n                <form action=\"/update/")
+    ; __append(escapeFn( item._id ))
+    ; __append("/unlock\" method=\"POST\" class=\"form-stack\">\n                    <input type=\"hidden\" name=\"_csrf\" value=\"")
+    ; __append(escapeFn( csrfToken ))
+    ; __append("\" />\n\n                    <div class=\"field\">\n                        <label for=\"masterPassword\">Master password</label>\n                        <div class=\"input-with-action\">\n                            <input\n                                type=\"password\"\n                                id=\"masterPassword\"\n                                name=\"masterPassword\"\n                                placeholder=\"Enter master password\"\n                                autocomplete=\"current-password\"\n                                required\n                                autofocus\n                            />\n                            <button type=\"button\" class=\"input-toggle\" data-toggle-password=\"masterPassword\" aria-label=\"Show master password\">\n                                Show\n                            </button>\n                        </div>\n                    </div>\n\n                    <div class=\"form-footer\">\n                        <a href=\"/\" class=\"btn btn-ghost\">Cancel</a>\n                        <button type=\"submit\" class=\"btn btn-primary\">Verify &amp; Edit</button>\n                    </div>\n                </form>\n            </div>\n        </div>\n    </main>\n    ")
+    ; __append( include('footer', { user, activePage: 'update' }) )
+    ; __append("\n    <script src=\"/vault.js?v=6\" defer></script>\n</body>\n</html>\n")
 
     return __output;
 }
 
 const PARTIALS = {
-    navbar: render_navbar,
+    'navbar': render_navbar,
+    'footer': render_footer,
 };
 
 export const views = {
-    list: render_list,
-    add: render_add,
-    update: render_update,
+    'home': render_home,
+    'login': render_login,
+    'register': render_register,
+    'unlock': render_unlock,
+    'vault': render_vault,
+    'add': render_add,
+    'update': render_update,
+    'unlock-entry': render_unlock_entry,
 };

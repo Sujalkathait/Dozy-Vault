@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dozy Vault — Encrypted Password &amp; Link Manager</title>
+    <link rel="stylesheet" href="/style.css?v=6">
+</head>
+<body>
+    <%- include('navbar', { user, activePage: 'home', csrfToken }) %>
+
+    <main class="page">
+        <div class="container">
+            <section class="home-hero">
+                <p class="eyebrow">Encrypted Password &amp; Link Vault</p>
+                <h1 class="home-title">Keep passwords encrypted and links locked until you verify.</h1>
+                <p class="home-lead">
+                    Dozy Vault protects your credentials with HS256 JWT sessions, PBKDF2-wrapped vault keys, and AES-256-GCM encryption at rest. Saved URLs are protocol-checked and stay masked until unlocked with your Master Password.
+                </p>
+                <div class="home-actions">
+                    <% if (user) { %>
+                        <a href="/" class="btn btn-primary">Open vault</a>
+                        <a href="/add" class="btn btn-ghost">New entry</a>
+                    <% } else { %>
+                        <a href="/register" class="btn btn-primary">Create vault</a>
+                        <a href="/login" class="btn btn-ghost">Sign in</a>
+                    <% } %>
+                    <a href="https://github.com/Sujalkathait/Dozy-Vault" target="_blank" rel="noopener noreferrer" class="text-link">Source on GitHub</a>
+                </div>
+            </section>
+
+            <section class="spec-section" aria-labelledby="spec-heading">
+                <h2 class="section-label" id="spec-heading">How your vault is managed</h2>
+                <ol class="spec-list">
+                    <li class="spec-row">
+                        <span class="spec-index">01</span>
+                        <div class="spec-body">
+                            <h3 class="spec-title">JWT authentication with instant session lock</h3>
+                            <p class="spec-copy">Sign in once to receive an HttpOnly HS256 JWT with CSRF verification. Locking your vault clears the unwrapped vault key from the active session until you re-enter your Master Password.</p>
+                        </div>
+                    </li>
+                    <li class="spec-row">
+                        <span class="spec-index">02</span>
+                        <div class="spec-body">
+                            <h3 class="spec-title">AES-256-GCM encryption for every field</h3>
+                            <p class="spec-copy">Titles, usernames, passwords, login links, and notes are each encrypted with unique 12-byte IVs and field-bound AAD. Plaintext credentials are never written to MongoDB.</p>
+                        </div>
+                    </li>
+                    <li class="spec-row">
+                        <span class="spec-index">03</span>
+                        <div class="spec-body">
+                            <h3 class="spec-title">Proper locked link handling</h3>
+                            <p class="spec-copy">Only safe http and https links are accepted. Locked entries redact the full URL and auto-hide revealed credentials after 30 seconds, opening external links with noopener and noreferrer.</p>
+                        </div>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="manage-strip" aria-labelledby="manage-heading">
+                <div class="manage-strip-copy">
+                    <h2 class="manage-strip-title" id="manage-heading">Manage your passwords &amp; links in one place</h2>
+                    <p class="manage-strip-meta">Built by Sujal Kathait · Open-source Node.js, MongoDB &amp; Cloudflare Workers vault.</p>
+                </div>
+                <div class="manage-strip-actions">
+                    <a href="<%= user ? '/' : '/login' %>" class="btn btn-ghost btn-sm"><%= user ? 'Manage vault' : 'Open vault' %></a>
+                    <a href="https://github.com/Sujalkathait" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">@Sujalkathait</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <%- include('footer', { user, activePage: 'home' }) %>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Vault — Dozy Vault</title>
+    <link rel="stylesheet" href="/style.css?v=6">
+</head>
+<body>
+    <%- include('navbar', { user: null, activePage: 'register', csrfToken: '' }) %>
+
+    <main class="page">
+        <div class="container container-narrow">
+            <div class="panel">
+                <div class="auth-header">
+                    <h1 class="panel-title">Create your encrypted vault</h1>
+                    <p class="panel-subtitle">Your Master Password derives a PBKDF2 key to wrap your personal AES-256-GCM vault key.</p>
+                </div>
+
+                <% if (error) { %>
+                    <div class="alert alert-danger" role="alert"><%= error %></div>
+                <% } %>
+
+                <form action="/register" method="POST" class="form-stack">
+                    <div class="field">
+                        <label for="name">Name</label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            value="<%= form.name || '' %>"
+                            placeholder="Sujal"
+                            maxlength="80"
+                            autocomplete="name"
+                            required
+                            autofocus
+                        />
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value="<%= form.email || '' %>"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            required
+                        />
+                    </div>
+
+                    <div class="field">
+                        <label for="masterPassword">Master password <span class="optional">(min 8 characters)</span></label>
+                        <div class="input-with-action">
+                            <input
+                                type="password"
+                                id="masterPassword"
+                                name="masterPassword"
+                                minlength="8"
+                                maxlength="256"
+                                placeholder="Choose a strong master password"
+                                autocomplete="new-password"
+                                data-strength-target="master-strength"
+                                required
+                            />
+                            <button type="button" class="input-toggle" data-toggle-password="masterPassword" aria-label="Show master password">
+                                Show
+                            </button>
+                        </div>
+                        <div class="strength-track" id="master-strength">
+                            <div class="strength-bar"></div>
+                            <span class="strength-label">Enter at least 8 characters</span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="confirmPassword">Confirm master password</label>
+                        <div class="input-with-action">
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                minlength="8"
+                                maxlength="256"
+                                placeholder="Re-enter your master password"
+                                autocomplete="new-password"
+                                required
+                            />
+                            <button type="button" class="input-toggle" data-toggle-password="confirmPassword" aria-label="Show confirm password">
+                                Show
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-footer form-footer-between">
+                        <a href="/login" class="text-link">Already have a vault?</a>
+                        <button type="submit" class="btn btn-primary">Create vault</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+    <%- include('footer', { user: null, activePage: 'register' }) %>
+    <script src="/vault.js?v=6" defer></script>
+</body>
+</html>

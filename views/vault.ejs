@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault — Dozy Vault</title>
+    <link rel="stylesheet" href="/style.css?v=6">
+</head>
+<body>
+    <%- include('navbar', { user, activePage: 'vault', csrfToken }) %>
+
+    <main class="page" data-csrf="<%= csrfToken %>" data-vault-dashboard="true">
+        <div class="container">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">Vault</h1>
+                    <p class="page-meta">
+                        <% const totalCount = items ? items.length : 0; %>
+                        <% const lockedCount = items ? items.filter(i => i.isLocked).length : 0; %>
+                        <% const linkCount = items ? items.filter(i => i.hasLink).length : 0; %>
+                        <span><%= totalCount %> <%= totalCount === 1 ? 'entry' : 'entries' %></span>
+                        <span class="dot" aria-hidden="true">·</span>
+                        <span><%= lockedCount %> locked</span>
+                        <span class="dot" aria-hidden="true">·</span>
+                        <span><%= linkCount %> saved <%= linkCount === 1 ? 'link' : 'links' %></span>
+                        <span class="dot" aria-hidden="true">·</span>
+                        <span>JWT &amp; AES-256-GCM</span>
+                    </p>
+                </div>
+
+                <div class="head-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" id="open-generator-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+                        </svg>
+                        <span>Generator</span>
+                    </button>
+                </div>
+            </div>
+
+            <% if (error) { %>
+                <div class="alert alert-danger" role="alert"><%= error %></div>
+            <% } %>
+            <% if (success) { %>
+                <div class="alert alert-success" role="status"><%= success %></div>
+            <% } %>
+
+            <% if (items && items.length > 0) { %>
+                <div class="vault-toolbar">
+                    <div class="search-wrap">
+                        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.3-4.3"/>
+                        </svg>
+                        <input
+                            type="search"
+                            id="vault-search"
+                            class="search-input"
+                            placeholder="Search by site, username, domain, or category..."
+                            aria-label="Search vault entries"
+                        />
+                    </div>
+                    <div class="filter-pills" role="tablist" aria-label="Filter vault">
+                        <button type="button" class="filter-pill is-active" data-filter="all">All</button>
+                        <button type="button" class="filter-pill" data-filter="locked">Locked</button>
+                        <button type="button" class="filter-pill" data-filter="links">With links</button>
+                        <% categories.forEach(cat => { %>
+                            <% if (items.some(i => i.category === cat)) { %>
+                                <button type="button" class="filter-pill" data-filter="cat:<%= cat %>"><%= cat %></button>
+                            <% } %>
+                        <% }) %>
+                    </div>
+                </div>
+
+                <ul class="vault-list" id="vault-list">
+                    <% items.forEach(item => { %>
+                        <li
+                            class="vault-row <%= item.isLocked ? 'is-locked-row' : '' %>"
+                            data-id="<%= item._id %>"
+                            data-title="<%= item.title %>"
+                            data-locked="<%= item.isLocked ? 'true' : 'false' %>"
+                            data-has-link="<%= item.hasLink ? 'true' : 'false' %>"
+                            data-category="<%= item.category %>"
+                            data-search="<%= (item.title + ' ' + (item.usernameDisplay || '') + ' ' + (item.linkHost || '') + ' ' + item.category).toLowerCase() %>"
+                        >
+                            <div class="vault-avatar" aria-hidden="true">
+                                <span><%= (item.title || '?').trim().charAt(0).toUpperCase() %></span>
+                            </div>
+
+                            <div class="vault-content">
+                                <div class="vault-head-line">
+                                    <span class="vault-title"><%= item.title %></span>
+                                    <span class="meta-label"><%= item.category %></span>
+                                    <% if (item.isLocked) { %>
+                                        <span class="badge badge-locked">
+                                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect x="4" y="11" width="16" height="10" rx="2"/>
+                                                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                                            </svg>
+                                            <span>Locked</span>
+                                        </span>
+                                    <% } %>
+                                    <% if (item.hasLink && item.linkProtocol) { %>
+                                        <span class="proto-tag <%= item.linkProtocol === 'http' ? 'proto-warn' : '' %>"><%= item.linkProtocol.toUpperCase() %></span>
+                                    <% } %>
+                                </div>
+
+                                <% if (item.decryptError) { %>
+                                    <p class="vault-error-note">Unable to decrypt this record with the current key.</p>
+                                <% } else { %>
+                                    <div class="cred-grid">
+                                        <div class="cred-row">
+                                            <span class="cred-label">User</span>
+                                            <div class="cred-value-wrap">
+                                                <code class="cred-value" data-role="username-display"><%= item.hasUsername ? item.usernameDisplay : '—' %></code>
+                                                <% if (item.hasUsername) { %>
+                                                    <div class="cred-actions">
+                                                        <button type="button" class="mini-btn" data-vault-action="copy-username">Copy</button>
+                                                    </div>
+                                                <% } %>
+                                            </div>
+                                        </div>
+
+                                        <div class="cred-row">
+                                            <span class="cred-label">Pass</span>
+                                            <div class="cred-value-wrap">
+                                                <code class="cred-value secret-mask" data-role="password-display">••••••••••••</code>
+                                                <div class="cred-actions">
+                                                    <button type="button" class="mini-btn" data-vault-action="reveal-password">Reveal</button>
+                                                    <button type="button" class="mini-btn" data-vault-action="copy-password">Copy</button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <% if (item.hasLink) { %>
+                                            <div class="cred-row">
+                                                <span class="cred-label">Link</span>
+                                                <div class="cred-value-wrap">
+                                                    <code class="cred-value link-mask" data-role="link-display"><%= item.linkDisplay %></code>
+                                                    <div class="cred-actions">
+                                                        <button type="button" class="mini-btn" data-vault-action="reveal-link">Reveal</button>
+                                                        <button type="button" class="mini-btn" data-vault-action="copy-link">Copy</button>
+                                                        <button type="button" class="mini-btn mini-btn-strong" data-vault-action="open-link">Open</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <% } %>
+                                    </div>
+
+                                    <% if (item.hasNotes) { %>
+                                        <div class="notes-block">
+                                            <% if (item.isLocked) { %>
+                                                <p class="vault-notes-locked" data-role="notes-display">
+                                                    <span>Encrypted notes locked</span>
+                                                    <button type="button" class="mini-btn" data-vault-action="reveal-notes">Unlock notes</button>
+                                                </p>
+                                            <% } else { %>
+                                                <p class="vault-notes" data-role="notes-display"><%= item.notesPreview %></p>
+                                            <% } %>
+                                        </div>
+                                    <% } %>
+                                <% } %>
+
+                                <div class="vault-footer">
+                                    <% if (item.updatedAt || item.createdAt) { %>
+                                        <% const dt = new Date(item.updatedAt || item.createdAt); %>
+                                        <time class="task-date" datetime="<%= dt.toISOString() %>">
+                                            <%= item.updatedAt && item.createdAt && new Date(item.updatedAt).getTime() !== new Date(item.createdAt).getTime() ? 'Updated ' : 'Saved ' %><%= dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                                        </time>
+                                    <% } %>
+                                    <span class="reveal-timer" data-role="reveal-timer" hidden></span>
+                                </div>
+                            </div>
+
+                            <div class="row-actions">
+                                <% if (item.isLocked) { %>
+                                    <button type="button" class="icon-btn" data-vault-action="unlock-entry-flag" title="Remove Master Password lock" aria-label="Remove entry lock">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="4" y="11" width="16" height="10" rx="2"/>
+                                            <path d="M8 11V7a4 4 0 0 1 7.46-2"/>
+                                        </svg>
+                                    </button>
+                                <% } else { %>
+                                    <form action="/vault/<%= item._id %>/lock" method="POST" class="inline-form">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                                        <button type="submit" class="icon-btn" title="Lock entry with Master Password" aria-label="Lock entry">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect x="4" y="11" width="16" height="10" rx="2"/>
+                                                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                <% } %>
+
+                                <a href="/update/<%= item._id %>" class="icon-btn" aria-label="Edit entry" title="Edit">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 20h9"/>
+                                        <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                                    </svg>
+                                </a>
+
+                                <button type="button" class="icon-btn icon-btn-danger" data-vault-action="delete-entry" aria-label="Delete entry" title="Delete">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 6h18"/>
+                                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </li>
+                    <% }) %>
+                </ul>
+
+                <div class="empty-box" id="filter-empty-state" hidden>
+                    <p class="empty-title">No matching entries</p>
+                    <p class="empty-copy">Try another search query or clear the active filter.</p>
+                </div>
+            <% } else { %>
+                <div class="empty-box">
+                    <p class="empty-title">Your vault is empty</p>
+                    <p class="empty-copy">Save encrypted passwords and locked website links protected by your JWT session and master password.</p>
+                    <a href="/add" class="btn btn-primary">Add first entry</a>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <%- include('footer', { user, activePage: 'vault' }) %>
+
+    <!-- Master Password Unlock Modal -->
+    <div class="modal-backdrop" id="unlock-modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="unlock-modal-title">
+            <div class="modal-head">
+                <h2 class="modal-title" id="unlock-modal-title">Unlock protected entry</h2>
+                <button type="button" class="icon-btn" id="unlock-modal-close" aria-label="Close modal">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <p class="modal-copy" id="unlock-modal-copy">Enter your Master Password to decrypt and access this locked credential.</p>
+            <div class="alert alert-danger" id="unlock-modal-error" hidden></div>
+            <form id="unlock-modal-form" class="form-stack">
+                <div class="field">
+                    <label for="unlock-master-password">Master password</label>
+                    <input
+                        type="password"
+                        id="unlock-master-password"
+                        autocomplete="current-password"
+                        placeholder="Enter master password"
+                        required
+                    />
+                </div>
+                <div class="form-footer">
+                    <button type="button" class="btn btn-ghost" id="unlock-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="unlock-modal-submit">Unlock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Password Generator Modal -->
+    <div class="modal-backdrop" id="generator-modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="generator-modal-title">
+            <div class="modal-head">
+                <h2 class="modal-title" id="generator-modal-title">Password generator</h2>
+                <button type="button" class="icon-btn" id="generator-modal-close" aria-label="Close modal">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="generator-box">
+                <code class="generated-output" id="modal-generated-pw"></code>
+                <div class="generator-controls">
+                    <label class="range-label">
+                        <span>Length: <strong id="modal-pw-length-val">20</strong></span>
+                        <input type="range" id="modal-pw-length" min="12" max="36" value="20" />
+                    </label>
+                    <div class="checkbox-grid">
+                        <label class="check-label"><input type="checkbox" id="modal-pw-upper" checked /> Uppercase</label>
+                        <label class="check-label"><input type="checkbox" id="modal-pw-lower" checked /> Lowercase</label>
+                        <label class="check-label"><input type="checkbox" id="modal-pw-digits" checked /> Numbers</label>
+                        <label class="check-label"><input type="checkbox" id="modal-pw-symbols" checked /> Symbols</label>
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <button type="button" class="btn btn-ghost" id="modal-pw-regen">Regenerate</button>
+                    <button type="button" class="btn btn-primary" id="modal-pw-copy">Copy password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="vault-toast" role="status" aria-live="polite" hidden></div>
+    <script src="/vault.js?v=6" defer></script>
+</body>
+</html>

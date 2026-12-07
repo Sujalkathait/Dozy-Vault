@@ -1,7 +1,7 @@
 {
   "name": "todo-list",
   "version": "1.0.0",
-  "description": "node js projects",
+  "description": "Dozy Vault — Encrypted Password & Locked Link Manager with JWT authentication (MongoDB Atlas, Express, Cloudflare Workers & Vercel)",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
@@ -10,18 +10,18 @@
     "cf:dev": "npm run build:views && wrangler dev",
     "cf:deploy": "npm run build:views && wrangler deploy",
     "cf:check": "npm run build:views && wrangler deploy --dry-run",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/vault.test.js"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sujalkathait/todo-list-using-mongodb.git"
+    "url": "git+https://github.com/Sujalkathait/Dozy-Vault.git"
   },
-  "author": "Sujalkathait",
+  "author": "Sujal Kathait",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/Sujalkathait/todo-list-using-mongodb/issues"
+    "url": "https://github.com/Sujalkathait/Dozy-Vault/issues"
   },
-  "homepage": "https://github.com/Sujalkathait/todo-list-using-mongodb#readme",
+  "homepage": "https://github.com/Sujalkathait/Dozy-Vault#readme",
   "dependencies": {
     "dotenv": "^18.0.10",
     "ejs": "^7.0.2",

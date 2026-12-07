@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Task — Dozy</title>
-    <link rel="stylesheet" href="/style.css?v=4">
+    <title>Edit Entry — Dozy Vault</title>
+    <link rel="stylesheet" href="/style.css?v=6">
 </head>
 <body>
-    <%- include('navbar') %>
+    <%- include('navbar', { user, activePage: 'update', csrfToken }) %>
 
     <main class="page">
         <div class="container">
@@ -15,41 +15,123 @@
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M10 12.5L5.5 8L10 3.5"/>
                 </svg>
-                <span>Back to tasks</span>
+                <span>Back to vault</span>
             </a>
 
             <div class="panel">
-                <h1 class="panel-title">Edit task</h1>
+                <h1 class="panel-title">Edit vault entry</h1>
 
-                <form action="/update/<%= task._id %>" method="POST" class="form-stack">
+                <% if (error) { %>
+                    <div class="alert alert-danger" role="alert"><%= error %></div>
+                <% } %>
+
+                <form action="/update/<%= item._id %>" method="POST" class="form-stack">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+                    <div class="field-row">
+                        <div class="field field-grow">
+                            <label for="title">Site or app name</label>
+                            <input
+                                type="text"
+                                id="title"
+                                name="title"
+                                value="<%= item.title %>"
+                                maxlength="120"
+                                required
+                                autofocus
+                            />
+                        </div>
+
+                        <div class="field field-category">
+                            <label for="category">Category</label>
+                            <select id="category" name="category">
+                                <% categories.forEach(cat => { %>
+                                    <option value="<%= cat %>" <%= item.category === cat ? 'selected' : '' %>><%= cat %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="field">
-                        <label for="task">Title</label>
+                        <label for="link">Saved login link / URL <span class="optional">(encrypted &amp; protocol-locked)</span></label>
                         <input
                             type="text"
-                            id="task"
-                            name="task"
-                            value="<%= task.task %>"
-                            required
-                            autofocus
+                            id="link"
+                            name="link"
+                            value="<%= item.link || '' %>"
+                            placeholder="https://github.com/login"
+                            maxlength="2048"
                         />
                     </div>
 
                     <div class="field">
-                        <label for="description">Notes <span class="optional">(optional)</span></label>
-                        <textarea
-                            id="description"
-                            name="description"
-                            rows="4"
-                        ><%= task.description || '' %></textarea>
+                        <label for="username">Username or email <span class="optional">(optional)</span></label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            value="<%= item.username || '' %>"
+                            maxlength="254"
+                        />
                     </div>
+
+                    <div class="field">
+                        <div class="label-between">
+                            <label for="password">Password <span class="optional">(leave as-is or replace)</span></label>
+                            <button type="button" class="mini-btn" data-generate-into="password">Generate strong password</button>
+                        </div>
+                        <div class="input-with-action">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                value="<%= item.password %>"
+                                maxlength="1024"
+                                data-strength-target="edit-strength"
+                                required
+                            />
+                            <button type="button" class="input-toggle" data-toggle-password="password" aria-label="Show password">
+                                Show
+                            </button>
+                        </div>
+                        <div class="strength-track" id="edit-strength">
+                            <div class="strength-bar"></div>
+                            <span class="strength-label">Password strength</span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="notes">Notes <span class="optional">(optional, encrypted)</span></label>
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            rows="3"
+                            maxlength="4000"
+                        ><%= item.notes || '' %></textarea>
+                    </div>
+
+                    <label class="lock-toggle-card">
+                        <input
+                            type="checkbox"
+                            name="isLocked"
+                            value="true"
+                            <%= item.isLocked ? 'checked' : '' %>
+                        />
+                        <div class="lock-toggle-copy">
+                            <strong>Lock password &amp; link with Master Password</strong>
+                            <span>Requires Master Password verification to reveal, copy, open link, edit, or delete.</span>
+                        </div>
+                    </label>
 
                     <div class="form-footer">
                         <a href="/" class="btn btn-ghost">Cancel</a>
-                        <button type="submit" class="btn btn-primary">Save changes</button>
+                        <button type="submit" class="btn btn-primary">Save encrypted changes</button>
                     </div>
                 </form>
             </div>
         </div>
     </main>
+    <%- include('footer', { user, activePage: 'update' }) %>
+    <script src="/vault.js?v=6" defer></script>
 </body>
 </html>

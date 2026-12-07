@@ -1,9 +1,12 @@
 const express = require('express');
 const path = require('path');
 const { connectDB } = require('./db');
-const todoRoutes = require('./routes/todoRoutes');
+const vaultRoutes = require('./routes/vaultRoutes');
 
 const app = express();
+
+// Trust reverse proxy headers (Vercel / reverse proxies) for HTTPS detection
+app.set('trust proxy', 1);
 
 // Middleware
 app.use(express.urlencoded({ extended: true }));
@@ -20,8 +23,17 @@ app.use(async (req, res, next) => {
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// Mount Todo Routes
-app.use('/', todoRoutes);
+// Mount Vault & Auth Routes
+app.use('/', vaultRoutes);
+
+// Error handler
+app.use((err, req, res, next) => {
+    console.error('Server error:', err);
+    if (req.path.startsWith('/api/')) {
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+    res.status(500).type('text/plain').send('Internal Server Error');
+});
 
 // Local development server listener
 if (require.main === module) {
@@ -35,4 +47,3 @@ if (require.main === module) {
 
 // Export for Vercel Serverless
 module.exports = app;
-

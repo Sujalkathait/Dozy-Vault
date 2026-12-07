@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Task — Dozy</title>
-    <link rel="stylesheet" href="/style.css?v=4">
+    <title>New Entry — Dozy Vault</title>
+    <link rel="stylesheet" href="/style.css?v=6">
 </head>
 <body>
-    <%- include('navbar') %>
+    <%- include('navbar', { user, activePage: 'add', csrfToken }) %>
 
     <main class="page">
         <div class="container">
@@ -15,42 +15,127 @@
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M10 12.5L5.5 8L10 3.5"/>
                 </svg>
-                <span>Back to tasks</span>
+                <span>Back to vault</span>
             </a>
 
             <div class="panel">
-                <h1 class="panel-title">New task</h1>
+                <h1 class="panel-title">New encrypted entry</h1>
+
+                <% if (error) { %>
+                    <div class="alert alert-danger" role="alert"><%= error %></div>
+                <% } %>
 
                 <form action="/add" method="POST" class="form-stack">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+                    <div class="field-row">
+                        <div class="field field-grow">
+                            <label for="title">Site or app name</label>
+                            <input
+                                type="text"
+                                id="title"
+                                name="title"
+                                value="<%= form.title || '' %>"
+                                placeholder="GitHub, Gmail, AWS Console"
+                                maxlength="120"
+                                required
+                                autofocus
+                            />
+                        </div>
+
+                        <div class="field field-category">
+                            <label for="category">Category</label>
+                            <select id="category" name="category">
+                                <% categories.forEach(cat => { %>
+                                    <option value="<%= cat %>" <%= (form.category || 'Login') === cat ? 'selected' : '' %>><%= cat %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="field">
-                        <label for="task">Title</label>
+                        <label for="link">Saved login link / URL <span class="optional">(encrypted &amp; protocol-locked)</span></label>
                         <input
                             type="text"
-                            id="task"
-                            name="task"
-                            placeholder="Finish science notes"
-                            required
-                            autofocus
+                            id="link"
+                            name="link"
+                            value="<%= form.link || '' %>"
+                            placeholder="https://github.com/login"
+                            maxlength="2048"
+                        />
+                        <p class="field-hint">Only safe <code>http://</code> and <code>https://</code> URLs are accepted and encrypted with AES-256-GCM.</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="username">Username or email <span class="optional">(optional)</span></label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            value="<%= form.username || '' %>"
+                            placeholder="you@example.com"
+                            maxlength="254"
                         />
                     </div>
 
                     <div class="field">
-                        <label for="description">Notes <span class="optional">(optional)</span></label>
-                        <textarea
-                            id="description"
-                            name="description"
-                            rows="4"
-                            placeholder="Add details, links, or reminders"
-                        ></textarea>
+                        <div class="label-between">
+                            <label for="password">Password</label>
+                            <button type="button" class="mini-btn" data-generate-into="password">Generate strong password</button>
+                        </div>
+                        <div class="input-with-action">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter or generate a strong password"
+                                maxlength="1024"
+                                data-strength-target="entry-strength"
+                                required
+                            />
+                            <button type="button" class="input-toggle" data-toggle-password="password" aria-label="Show password">
+                                Show
+                            </button>
+                        </div>
+                        <div class="strength-track" id="entry-strength">
+                            <div class="strength-bar"></div>
+                            <span class="strength-label">Password strength</span>
+                        </div>
                     </div>
+
+                    <div class="field">
+                        <label for="notes">Notes <span class="optional">(optional, encrypted)</span></label>
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            rows="3"
+                            maxlength="4000"
+                            placeholder="Recovery hints, backup details, or workspace notes"
+                        ><%= form.notes || '' %></textarea>
+                    </div>
+
+                    <label class="lock-toggle-card">
+                        <input
+                            type="checkbox"
+                            name="isLocked"
+                            value="true"
+                            <%= form.isLocked === false || form.isLocked === 'false' ? '' : 'checked' %>
+                        />
+                        <div class="lock-toggle-copy">
+                            <strong>Lock password &amp; link with Master Password</strong>
+                            <span>Masks the domain/username on the dashboard and requires Master Password re-entry to reveal, copy, open link, edit, or delete.</span>
+                        </div>
+                    </label>
 
                     <div class="form-footer">
                         <a href="/" class="btn btn-ghost">Cancel</a>
-                        <button type="submit" class="btn btn-primary">Save task</button>
+                        <button type="submit" class="btn btn-primary">Encrypt &amp; save</button>
                     </div>
                 </form>
             </div>
         </div>
     </main>
+    <%- include('footer', { user, activePage: 'add' }) %>
+    <script src="/vault.js?v=6" defer></script>
 </body>
 </html>
