@@ -6,7 +6,7 @@
 
 **Live Demo:**
 - **Cloudflare Workers:** [https://dozylist.sujalkathait.workers.dev/](https://dozylist.sujalkathait.workers.dev/)
-- **Vercel:** [https://dozylist.vercel.app/](https://dozylist.vercel.app/)
+
 
 A full-stack **Password & Locked Link Manager** built with **Node.js**, **Express 5**, **EJS**, **MongoDB Atlas**, **Cloudflare Workers**, and **Vercel**, featuring **JWT session authentication**, **AES-256-GCM encryption at rest**, **Master-Password-locked credentials & URLs**, and a clean monochrome interface.
 
