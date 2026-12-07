@@ -5,7 +5,7 @@ const vaultRoutes = require('./routes/vaultRoutes');
 
 const app = express();
 
-// Trust reverse proxy headers (Vercel / reverse proxies) for HTTPS detection
+// Trust reverse proxy headers for HTTPS detection behind proxies
 app.set('trust proxy', 1);
 
 // Middleware
@@ -13,7 +13,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: 0, etag: false }));
 
-// Ensure DB is connected for serverless function requests (Vercel)
+// Ensure DB is connected for incoming requests
 app.use(async (req, res, next) => {
     await connectDB();
     next();
@@ -45,5 +45,5 @@ if (require.main === module) {
     });
 }
 
-// Export for Vercel Serverless
+// Export Express app
 module.exports = app;

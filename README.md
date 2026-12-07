@@ -5,10 +5,10 @@
 **Author:** [Sujal Kathait (@Sujalkathait)](https://github.com/Sujalkathait)
 
 **Live Demo:**
-- **Cloudflare Workers:** https://dozyvault.sujalkathait.workers.dev/
+- **Cloudflare Workers:** [https://dozyvault.sujalkathait.workers.dev/](https://dozyvault.sujalkathait.workers.dev/)
 
 
-A full-stack **Password & Locked Link Manager** built with **Node.js**, **Express 5**, **EJS**, **MongoDB Atlas**, **Cloudflare Workers**, and **Vercel**, featuring **JWT session authentication**, **AES-256-GCM encryption at rest**, **Master-Password-locked credentials & URLs**, and a clean monochrome interface.
+A full-stack **Password & Locked Link Manager** built with **Node.js**, **Express 5**, **EJS**, **MongoDB Atlas**, and **Cloudflare Workers**, featuring **JWT session authentication**, **AES-256-GCM encryption at rest**, **Master-Password-locked credentials & URLs**, and a clean monochrome interface.
 
 ---
 
@@ -31,14 +31,14 @@ A full-stack **Password & Locked Link Manager** built with **Node.js**, **Expres
 - **Password Generator & Search**:
   - Cryptographically random (`crypto.getRandomValues`) password generator, live strength indicator, instant search, and category/locked filters.
 - **Dual-Runtime Architecture**:
-  - Single portable Web Crypto core running identically on **Cloudflare Workers** (`src/worker.js` + precompiled EJS views) and **Node.js / Vercel** (`index.js` + Express 5).
+  - Single portable Web Crypto core running identically on **Cloudflare Workers** (`src/worker.js` + precompiled EJS views) and **Node.js** (`index.js` + Express 5).
 
 ---
 
 ## Tech Stack
 
 - **Runtime / Edge:** [Cloudflare Workers](https://workers.cloudflare.com/) (`wrangler`) & [Node.js](https://nodejs.org/)
-- **Framework:** [Express 5](https://expressjs.com/) (Node/Vercel) & Native Fetch Worker (`src/worker.js`)
+- **Framework:** [Express 5](https://expressjs.com/) (Node.js) & Native Fetch Worker (`src/worker.js`)
 - **Cryptography:** Web Crypto API (`PBKDF2-SHA256`, `AES-256-GCM`, `HMAC-SHA256` JWT)
 - **Database:** [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) (`mongodb` v7)
 - **Templating:** [EJS](https://ejs.co/) & Precompiled Worker Views (`scripts/build-views.js`)
@@ -79,10 +79,9 @@ Dozy-Vault/
 │   └── vault.js             # Unlock modal, password generator, search/filters, auto-hide
 ├── tests/
 │   └── vault.test.js        # Automated crypto, validation, API, and SSR integration tests
-├── index.js                 # Express entry point (Node.js / Vercel)
+├── index.js                 # Express entry point (Node.js)
 ├── db.js                    # Express MongoDB helper & index setup
 ├── wrangler.jsonc           # Cloudflare Workers + Static Assets config
-├── vercel.json              # Vercel serverless config
 ├── .env.example             # Express local env template
 ├── .dev.vars.example        # Cloudflare local env template
 └── package.json             # Scripts & dependencies
@@ -173,9 +172,8 @@ npm run cf:check
 
 ---
 
-## Deployment
+## Deployment (Cloudflare Workers — `dozyvault.sujalkathait.workers.dev`)
 
-### Option 1: Deploy to Cloudflare Workers (`dozylist.sujalkathait.workers.dev`)
 1. Authenticate Wrangler:
    ```bash
    npx wrangler login
@@ -189,15 +187,6 @@ npm run cf:check
    ```bash
    npm run cf:deploy
    ```
-
-### Option 2: Deploy to Vercel (`dozylist.vercel.app`)
-1. Push your code to GitHub (`git push origin main`).
-2. Import `Sujalkathait/Dozy-Vault` on [vercel.com/new](https://vercel.com/new).
-3. Add Environment Variables:
-   - `MONGODB_URI`: Your MongoDB Atlas connection string
-   - `DB_NAME`: `todoApp`
-   - `JWT_SECRET`: Strong random secret (at least 16 characters; 64-char hex recommended)
-4. Deploy (`vercel.json` routes traffic to `index.js`).
 
 ---
 
