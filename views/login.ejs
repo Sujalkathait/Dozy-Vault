@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In — Dozy Vault</title>
-    <link rel="stylesheet" href="/style.css?v=6">
+    <link rel="stylesheet" href="/style.css?v=7">
 </head>
 <body>
     <%- include('navbar', { user: null, activePage: 'login', csrfToken: '' }) %>
@@ -13,8 +13,8 @@
         <div class="container container-narrow">
             <div class="panel">
                 <div class="auth-header">
-                    <h1 class="panel-title">Sign in to your vault</h1>
-                    <p class="panel-subtitle">JWT session authentication with AES-256-GCM encrypted passwords and locked links.</p>
+                    <h1 class="panel-title">Sign in</h1>
+                    <p class="panel-subtitle">Enter your email and master password to open your vault.</p>
                 </div>
 
                 <% if (error) { %>
@@ -26,7 +26,7 @@
 
                 <form action="/login" method="POST" class="form-stack">
                     <div class="field">
-                        <label for="email">Email address</label>
+                        <label for="email">Email</label>
                         <input
                             type="email"
                             id="email"
@@ -46,7 +46,7 @@
                                 type="password"
                                 id="masterPassword"
                                 name="masterPassword"
-                                placeholder="Enter your master password"
+                                placeholder="Your master password"
                                 autocomplete="current-password"
                                 required
                             />
@@ -58,13 +58,13 @@
 
                     <div class="form-footer form-footer-between">
                         <a href="/register" class="text-link">Create an account</a>
-                        <button type="submit" class="btn btn-primary">Unlock &amp; Sign in</button>
+                        <button type="submit" class="btn btn-primary">Sign in</button>
                     </div>
                 </form>
             </div>
         </div>
     </main>
     <%- include('footer', { user: null, activePage: 'login' }) %>
-    <script src="/vault.js?v=6" defer></script>
+    <script src="/vault.js?v=7" defer></script>
 </body>
 </html>

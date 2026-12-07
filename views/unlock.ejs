@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vault Locked — Dozy Vault</title>
-    <link rel="stylesheet" href="/style.css?v=6">
+    <link rel="stylesheet" href="/style.css?v=7">
 </head>
 <body>
     <%- include('navbar', { user, activePage: 'unlock', csrfToken }) %>
@@ -14,14 +14,14 @@
             <div class="panel">
                 <div class="lock-hero">
                     <span class="lock-hero-icon" aria-hidden="true">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="4" y="11" width="16" height="10" rx="2"/>
                             <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
                         </svg>
                     </span>
                     <div>
-                        <h1 class="panel-title" style="margin-bottom: 4px;">Vault is locked</h1>
-                        <p class="panel-subtitle">The decryption key was purged from this JWT session. Enter your master password to unlock.</p>
+                        <h1 class="panel-title" style="margin-bottom: 4px;">Vault locked</h1>
+                        <p class="panel-subtitle">Enter your master password to open your saved passwords and links.</p>
                     </div>
                 </div>
 
@@ -39,7 +39,7 @@
                                 type="password"
                                 id="masterPassword"
                                 name="masterPassword"
-                                placeholder="Enter master password for <%= user ? user.email : '' %>"
+                                placeholder="Master password for <%= user ? user.email : '' %>"
                                 autocomplete="current-password"
                                 required
                                 autofocus
@@ -51,13 +51,13 @@
                     </div>
 
                     <div class="form-footer">
-                        <button type="submit" class="btn btn-primary">Unlock vault</button>
+                        <button type="submit" class="btn btn-primary">Unlock</button>
                     </div>
                 </form>
             </div>
         </div>
     </main>
     <%- include('footer', { user, activePage: 'unlock' }) %>
-    <script src="/vault.js?v=6" defer></script>
+    <script src="/vault.js?v=7" defer></script>
 </body>
 </html>

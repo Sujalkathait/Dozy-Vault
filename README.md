@@ -150,6 +150,9 @@ npm run cf:check
 | `GET` / `POST` | `/unlock` | Re-enter Master Password to unlock a locked vault session |
 | `POST` | `/lock` | Clear decryption key from active JWT and lock the vault |
 | `POST` | `/logout` | Clear session cookie and sign out |
+| `GET` / `POST` | `/profile` | View and update account name & email |
+| `POST` | `/profile/password` | Change master password (re-wraps vault key) |
+| `POST` | `/profile/delete` | Permanently delete account & all entries (requires typing `DELETE` + master password) |
 | `GET` / `POST` | `/add` | Save a new encrypted password & locked link |
 | `GET` / `POST` | `/update/:id` | Edit entry (requires `/update/:id/unlock` gate if entry is locked) |
 | `POST` | `/vault/:id/lock` | Lock an unlocked vault entry |
@@ -164,6 +167,9 @@ npm run cf:check
 | `GET` | `/api/auth/me` | Inspect authenticated JWT user & lock state |
 | `POST` | `/api/auth/lock` | Lock active vault session and return locked JWT |
 | `POST` | `/api/auth/unlock` | Verify Master Password and return unlocked JWT |
+| `PUT` | `/api/auth/profile` | Update authenticated user name & email |
+| `POST` | `/api/auth/password` | Change master password |
+| `DELETE` | `/api/auth/account` | Delete account & vault items (`confirmText: "DELETE"`, `masterPassword`) |
 | `GET` | `/api/vault` | List decrypted metadata (passwords, locked links & notes redacted) |
 | `POST` | `/api/vault` | Create an encrypted vault entry |
 | `POST` | `/api/vault/:id/reveal` | Decrypt `{ username, password, link, notes }` (`masterPassword` required when locked) |

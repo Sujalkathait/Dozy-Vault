@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vault — Dozy Vault</title>
-    <link rel="stylesheet" href="/style.css?v=6">
+    <link rel="stylesheet" href="/style.css?v=7">
 </head>
 <body>
     <%- include('navbar', { user, activePage: 'vault', csrfToken }) %>
@@ -23,8 +23,6 @@
                         <span><%= lockedCount %> locked</span>
                         <span class="dot" aria-hidden="true">·</span>
                         <span><%= linkCount %> saved <%= linkCount === 1 ? 'link' : 'links' %></span>
-                        <span class="dot" aria-hidden="true">·</span>
-                        <span>JWT &amp; AES-256-GCM</span>
                     </p>
                 </div>
 
@@ -217,9 +215,9 @@
                 </div>
             <% } else { %>
                 <div class="empty-box">
-                    <p class="empty-title">Your vault is empty</p>
-                    <p class="empty-copy">Save encrypted passwords and locked website links protected by your JWT session and master password.</p>
-                    <a href="/add" class="btn btn-primary">Add first entry</a>
+                    <p class="empty-title">No saved passwords yet</p>
+                    <p class="empty-copy">Add your first password and locked website link.</p>
+                    <a href="/add" class="btn btn-primary">Add password</a>
                 </div>
             <% } %>
         </div>
@@ -293,6 +291,6 @@
     </div>
 
     <div class="toast" id="vault-toast" role="status" aria-live="polite" hidden></div>
-    <script src="/vault.js?v=6" defer></script>
+    <script src="/vault.js?v=7" defer></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Entry — Dozy Vault</title>
-    <link rel="stylesheet" href="/style.css?v=6">
+    <link rel="stylesheet" href="/style.css?v=7">
 </head>
 <body>
     <%- include('navbar', { user, activePage: 'update', csrfToken }) %>
@@ -19,7 +19,7 @@
             </a>
 
             <div class="panel">
-                <h1 class="panel-title">Edit vault entry</h1>
+                <h1 class="panel-title">Edit entry</h1>
 
                 <% if (error) { %>
                     <div class="alert alert-danger" role="alert"><%= error %></div>
@@ -30,7 +30,7 @@
 
                     <div class="field-row">
                         <div class="field field-grow">
-                            <label for="title">Site or app name</label>
+                            <label for="title">Website or app name</label>
                             <input
                                 type="text"
                                 id="title"
@@ -53,7 +53,7 @@
                     </div>
 
                     <div class="field">
-                        <label for="link">Saved login link / URL <span class="optional">(encrypted &amp; protocol-locked)</span></label>
+                        <label for="link">Website link <span class="optional">(optional)</span></label>
                         <input
                             type="text"
                             id="link"
@@ -77,8 +77,8 @@
 
                     <div class="field">
                         <div class="label-between">
-                            <label for="password">Password <span class="optional">(leave as-is or replace)</span></label>
-                            <button type="button" class="mini-btn" data-generate-into="password">Generate strong password</button>
+                            <label for="password">Password</label>
+                            <button type="button" class="mini-btn" data-generate-into="password">Generate password</button>
                         </div>
                         <div class="input-with-action">
                             <input
@@ -101,7 +101,7 @@
                     </div>
 
                     <div class="field">
-                        <label for="notes">Notes <span class="optional">(optional, encrypted)</span></label>
+                        <label for="notes">Notes <span class="optional">(optional)</span></label>
                         <textarea
                             id="notes"
                             name="notes"
@@ -118,20 +118,20 @@
                             <%= item.isLocked ? 'checked' : '' %>
                         />
                         <div class="lock-toggle-copy">
-                            <strong>Lock password &amp; link with Master Password</strong>
-                            <span>Requires Master Password verification to reveal, copy, open link, edit, or delete.</span>
+                            <strong>Lock password &amp; link</strong>
+                            <span>Ask for your master password before showing, copying, opening this link, editing, or deleting.</span>
                         </div>
                     </label>
 
                     <div class="form-footer">
                         <a href="/" class="btn btn-ghost">Cancel</a>
-                        <button type="submit" class="btn btn-primary">Save encrypted changes</button>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
                     </div>
                 </form>
             </div>
         </div>
     </main>
     <%- include('footer', { user, activePage: 'update' }) %>
-    <script src="/vault.js?v=6" defer></script>
+    <script src="/vault.js?v=7" defer></script>
 </body>
 </html>

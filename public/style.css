@@ -1202,6 +1202,87 @@ textarea {
 }
 
 /* ==========================================================================
+   Home Interactive Demo & Profile Sections
+   ========================================================================== */
+
+.demo-section {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.demo-head {
+    margin-bottom: 14px;
+}
+
+.demo-head .section-label {
+    margin-bottom: 4px;
+}
+
+.demo-caption {
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+}
+
+.demo-caption code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background-color: var(--surface-muted);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--ink);
+}
+
+.demo-panel {
+    padding: 20px;
+}
+
+.demo-unlock-bar {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.demo-unlock-bar input[type="password"] {
+    flex: 1;
+    min-width: 180px;
+    padding: 7px 10px;
+    font-size: 0.86rem;
+}
+
+.demo-feedback {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    min-height: 1.2em;
+}
+
+.stack-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.panel-danger {
+    border-color: #fecaca;
+}
+
+.panel-title-danger {
+    color: var(--danger);
+}
+
+.btn-danger {
+    background-color: var(--danger);
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background-color: #b91c1c;
+}
+
+/* ==========================================================================
    Empty State
    ========================================================================== */
 

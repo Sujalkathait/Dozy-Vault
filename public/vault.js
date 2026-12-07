@@ -139,6 +139,72 @@
         }
     }
 
+    // Home page interactive unlock demo
+    const demoForm = document.getElementById('demo-unlock-form');
+    if (demoForm) {
+        const demoInput = document.getElementById('demo-pw-input');
+        const demoUser = document.getElementById('demo-user');
+        const demoPass = document.getElementById('demo-pass');
+        const demoLink = document.getElementById('demo-link');
+        const demoUnlockBtn = document.getElementById('demo-unlock-btn');
+        const demoLockBtn = document.getElementById('demo-lock-btn');
+        const demoFeedback = document.getElementById('demo-feedback');
+        let demoTimer = null;
+
+        function lockDemo() {
+            clearInterval(demoTimer);
+            if (demoUser) demoUser.textContent = 'al***@example.com';
+            if (demoPass) {
+                demoPass.textContent = '••••••••••••';
+                demoPass.classList.add('secret-mask');
+            }
+            if (demoLink) {
+                demoLink.textContent = 'Locked link · github.com';
+                demoLink.classList.add('link-mask');
+            }
+            if (demoUnlockBtn) demoUnlockBtn.hidden = false;
+            if (demoLockBtn) demoLockBtn.hidden = true;
+            if (demoInput) demoInput.value = '';
+            if (demoFeedback) demoFeedback.textContent = 'Locked again. Password and full link are hidden.';
+        }
+
+        demoForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = (demoInput ? demoInput.value : '').trim();
+            if (val !== 'demo1234') {
+                if (demoFeedback) demoFeedback.textContent = 'Incorrect demo password. Type demo1234 to unlock.';
+                return;
+            }
+            if (demoUser) demoUser.textContent = 'alex@example.com';
+            if (demoPass) {
+                demoPass.textContent = 'Dozy!Demo#2026';
+                demoPass.classList.remove('secret-mask');
+            }
+            if (demoLink) {
+                demoLink.textContent = 'https://github.com/login';
+                demoLink.classList.remove('link-mask');
+            }
+            if (demoUnlockBtn) demoUnlockBtn.hidden = true;
+            if (demoLockBtn) demoLockBtn.hidden = false;
+
+            let left = DEFAULT_REVEAL_SECONDS;
+            if (demoFeedback) demoFeedback.textContent = `Unlocked. Auto-locking in ${left}s.`;
+            clearInterval(demoTimer);
+            demoTimer = setInterval(() => {
+                left -= 1;
+                if (left <= 0) {
+                    lockDemo();
+                } else if (demoFeedback) {
+                    demoFeedback.textContent = `Unlocked. Auto-locking in ${left}s.`;
+                }
+            }, 1000);
+        });
+
+        if (demoLockBtn) {
+            demoLockBtn.addEventListener('click', lockDemo);
+        }
+    }
+
     // Dashboard-specific behaviors
     const mainEl = document.querySelector('main[data-vault-dashboard="true"]');
     if (!mainEl) return;
@@ -536,17 +602,17 @@
 
             if (isLocked) {
                 const actionLabels = {
-                    'reveal-password': 'reveal the encrypted password',
-                    'copy-password': 'copy the encrypted password',
-                    'copy-username': 'copy the locked username',
-                    'reveal-link': 'reveal the locked website link',
-                    'copy-link': 'copy the locked website link',
-                    'open-link': 'decrypt and open the locked website link',
-                    'reveal-notes': 'view the encrypted notes',
+                    'reveal-password': 'show this password',
+                    'copy-password': 'copy this password',
+                    'copy-username': 'copy this username',
+                    'reveal-link': 'show this link',
+                    'copy-link': 'copy this link',
+                    'open-link': 'open this locked link',
+                    'reveal-notes': 'view the notes',
                 };
                 openUnlockModal({
                     title: `Unlock "${title}"`,
-                    copy: `Enter your Master Password to ${actionLabels[action] || 'access this locked entry'}.`,
+                    copy: `Type your master password to ${actionLabels[action] || 'unlock this entry'}.`,
                     submitLabel: action === 'open-link' ? 'Unlock & Open' : 'Unlock',
                     onSubmit: async (masterPassword) => {
                         const data = await fetchReveal(id, masterPassword);

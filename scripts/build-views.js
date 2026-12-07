@@ -15,6 +15,7 @@ const PAGE_NAMES = [
     'add',
     'update',
     'unlock-entry',
+    'profile',
 ];
 const TEMPLATE_NAMES = [...PARTIAL_NAMES, ...PAGE_NAMES];
 

@@ -92,6 +92,7 @@ export default {
             const reqCtx = {
                 method: request.method,
                 pathname: url.pathname,
+                query: Object.fromEntries(url.searchParams.entries()),
                 isHttps,
                 env,
                 getHeader(name) {

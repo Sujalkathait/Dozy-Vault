@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile &amp; Account — Dozy Vault</title>
+    <link rel="stylesheet" href="/style.css?v=7">
+</head>
+<body>
+    <%- include('navbar', { user, activePage: 'profile', csrfToken }) %>
+
+    <main class="page">
+        <div class="container">
+            <a href="/" class="back-link">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 12.5L5.5 8L10 3.5"/>
+                </svg>
+                <span>Back to vault</span>
+            </a>
+
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">Profile &amp; Account</h1>
+                    <p class="page-meta">Manage your name, email, master password, or delete your account.</p>
+                </div>
+            </div>
+
+            <% if (error) { %>
+                <div class="alert alert-danger" role="alert"><%= error %></div>
+            <% } %>
+            <% if (success) { %>
+                <div class="alert alert-success" role="status"><%= success %></div>
+            <% } %>
+
+            <div class="stack-sections">
+                <section class="panel" aria-labelledby="profile-info-heading">
+                    <h2 class="panel-title" id="profile-info-heading">Account details</h2>
+                    <form action="/profile" method="POST" class="form-stack">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+                        <div class="field">
+                            <label for="name">Name</label>
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                value="<%= (form && form.name !== undefined) ? form.name : (user ? user.name : '') %>"
+                                maxlength="80"
+                                required
+                            />
+                        </div>
+
+                        <div class="field">
+                            <label for="email">Email address</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value="<%= (form && form.email !== undefined) ? form.email : (user ? user.email : '') %>"
+                                required
+                            />
+                        </div>
+
+                        <div class="form-footer">
+                            <button type="submit" class="btn btn-primary">Save profile</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="panel" aria-labelledby="change-pw-heading">
+                    <h2 class="panel-title" id="change-pw-heading">Change master password</h2>
+                    <p class="panel-subtitle" style="margin-top: -10px; margin-bottom: 16px;">
+                        Your saved passwords and links stay encrypted and accessible with your new master password.
+                    </p>
+                    <form action="/profile/password" method="POST" class="form-stack">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+                        <div class="field">
+                            <label for="currentPassword">Current master password</label>
+                            <div class="input-with-action">
+                                <input
+                                    type="password"
+                                    id="currentPassword"
+                                    name="currentPassword"
+                                    autocomplete="current-password"
+                                    placeholder="Enter current master password"
+                                    required
+                                />
+                                <button type="button" class="input-toggle" data-toggle-password="currentPassword">Show</button>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="newPassword">New master password <span class="optional">(min 8 characters)</span></label>
+                            <div class="input-with-action">
+                                <input
+                                    type="password"
+                                    id="newPassword"
+                                    name="newPassword"
+                                    minlength="8"
+                                    maxlength="256"
+                                    autocomplete="new-password"
+                                    placeholder="Enter new master password"
+                                    data-strength-target="profile-pw-strength"
+                                    required
+                                />
+                                <button type="button" class="input-toggle" data-toggle-password="newPassword">Show</button>
+                            </div>
+                            <div class="strength-track" id="profile-pw-strength">
+                                <div class="strength-bar"></div>
+                                <span class="strength-label">Enter at least 8 characters</span>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="confirmPassword">Confirm new master password</label>
+                            <div class="input-with-action">
+                                <input
+                                    type="password"
+                                    id="confirmPassword"
+                                    name="confirmPassword"
+                                    minlength="8"
+                                    maxlength="256"
+                                    autocomplete="new-password"
+                                    placeholder="Re-enter new master password"
+                                    required
+                                />
+                                <button type="button" class="input-toggle" data-toggle-password="confirmPassword">Show</button>
+                            </div>
+                        </div>
+
+                        <div class="form-footer">
+                            <button type="submit" class="btn btn-primary">Update master password</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="panel panel-danger" aria-labelledby="delete-account-heading">
+                    <h2 class="panel-title panel-title-danger" id="delete-account-heading">Delete account</h2>
+                    <p class="panel-subtitle" style="margin-top: -10px; margin-bottom: 16px;">
+                        This permanently deletes your profile and every saved password, link, and note. This cannot be undone.
+                    </p>
+                    <form action="/profile/delete" method="POST" class="form-stack">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+                        <div class="field">
+                            <label for="confirmText">Type <code>DELETE</code> to confirm</label>
+                            <input
+                                type="text"
+                                id="confirmText"
+                                name="confirmText"
+                                placeholder="DELETE"
+                                autocomplete="off"
+                                required
+                            />
+                        </div>
+
+                        <div class="field">
+                            <label for="deleteMasterPassword">Master password</label>
+                            <div class="input-with-action">
+                                <input
+                                    type="password"
+                                    id="deleteMasterPassword"
+                                    name="masterPassword"
+                                    autocomplete="current-password"
+                                    placeholder="Enter your master password"
+                                    required
+                                />
+                                <button type="button" class="input-toggle" data-toggle-password="deleteMasterPassword">Show</button>
+                            </div>
+                        </div>
+
+                        <div class="form-footer">
+                            <button type="submit" class="btn btn-danger">Permanently delete account</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <%- include('footer', { user, activePage: 'profile' }) %>
+    <script src="/vault.js?v=7" defer></script>
+</body>
+</html>

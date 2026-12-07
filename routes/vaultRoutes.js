@@ -25,6 +25,7 @@ router.use(async (req, res, next) => {
         const ctx = {
             method: req.method,
             pathname: req.path,
+            query: req.query || {},
             isHttps,
             env: process.env,
             getHeader(name) {

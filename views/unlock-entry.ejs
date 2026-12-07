@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Unlock Entry — Dozy Vault</title>
-    <link rel="stylesheet" href="/style.css?v=6">
+    <link rel="stylesheet" href="/style.css?v=7">
 </head>
 <body>
     <%- include('navbar', { user, activePage: 'update', csrfToken }) %>
@@ -28,7 +28,7 @@
                     </span>
                     <div>
                         <h1 class="panel-title" style="margin-bottom: 4px;">Unlock "<%= item ? item.title : 'entry' %>"</h1>
-                        <p class="panel-subtitle">This entry's password and saved link are locked. Verify your Master Password to edit.</p>
+                        <p class="panel-subtitle">Enter your master password to edit this locked entry.</p>
                     </div>
                 </div>
 
@@ -66,6 +66,6 @@
         </div>
     </main>
     <%- include('footer', { user, activePage: 'update' }) %>
-    <script src="/vault.js?v=6" defer></script>
+    <script src="/vault.js?v=7" defer></script>
 </body>
 </html>

@@ -105,6 +105,17 @@ function createMockDb() {
                     rows.splice(idx, 1);
                     return { deletedCount: 1 };
                 },
+                async deleteMany(query) {
+                    const rows = getRows(name);
+                    let deletedCount = 0;
+                    for (let i = rows.length - 1; i >= 0; i--) {
+                        if (matchesQuery(rows[i], query)) {
+                            rows.splice(i, 1);
+                            deletedCount += 1;
+                        }
+                    }
+                    return { deletedCount };
+                },
             };
         },
     };
@@ -120,6 +131,7 @@ async function invokeHandler(db, { method = 'GET', pathname = '/', headers = {},
     const ctx = {
         method,
         pathname,
+        query: {},
         isHttps: false,
         env: { JWT_SECRET: TEST_JWT_SECRET, NODE_ENV: 'test' },
         getHeader(name) {
@@ -432,6 +444,7 @@ test('Web SSR + Express integration: cookie JWT, CSRF protection, lock screen, a
             await reqHandler({
                 method: req.method,
                 pathname: req.path,
+                query: req.query || {},
                 isHttps: false,
                 env: process.env,
                 getHeader: (n) => req.get(n) || '',
@@ -469,11 +482,12 @@ test('Web SSR + Express integration: cookie JWT, CSRF protection, lock screen, a
     const base = `http://127.0.0.1:${port}`;
 
     try {
-        // 1. Unauthenticated / renders unslop Home page with attribution & GitHub links; /add redirects to /login
+        // 1. Unauthenticated / renders simple Home page with interactive demo, attribution & GitHub links; /add redirects to /login
         const homeRes = await fetch(`${base}/`, { redirect: 'manual' });
         assert.equal(homeRes.status, 200);
         const homeHtml = await homeRes.text();
-        assert.ok(homeHtml.includes('Keep passwords encrypted and links locked'));
+        assert.ok(homeHtml.includes('Save passwords encrypted. Keep links locked.'));
+        assert.ok(homeHtml.includes('demo1234'));
         assert.ok(homeHtml.includes('Sujal Kathait'));
         assert.ok(homeHtml.includes('https://github.com/Sujalkathait/Dozy-Vault'));
         assert.ok(homeHtml.includes('https://github.com/Sujalkathait'));
@@ -641,6 +655,105 @@ test('Web SSR + Express integration: cookie JWT, CSRF protection, lock screen, a
         });
         assert.equal(webUnlockGood.status, 303);
         assert.equal(webUnlockGood.headers.get('location'), '/');
+        let activeCookie = extractCookieToken([webUnlockGood.headers.get('set-cookie')]);
+
+        // 8b. Profile page: update profile, change master password, and delete account (typing DELETE + master password)
+        const profilePage = await fetch(`${base}/profile`, {
+            headers: { Cookie: `vault_token=${encodeURIComponent(activeCookie)}` },
+        });
+        assert.equal(profilePage.status, 200);
+        const profileHtml = await profilePage.text();
+        assert.ok(profileHtml.includes('Profile &amp; Account'));
+        const profCsrf = profileHtml.match(/name="_csrf" value="([^"]+)"/)[1];
+
+        const updateProfileRes = await fetch(`${base}/profile`, {
+            method: 'POST',
+            headers: {
+                Cookie: `vault_token=${encodeURIComponent(activeCookie)}`,
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                _csrf: profCsrf,
+                name: 'Sujal Updated',
+                email: 'sujal.new@example.com',
+            }),
+        });
+        assert.equal(updateProfileRes.status, 200);
+        const updatedProfileHtml = await updateProfileRes.text();
+        assert.ok(updatedProfileHtml.includes('Profile saved.'));
+        activeCookie = extractCookieToken([updateProfileRes.headers.get('set-cookie')]);
+        const nextCsrf = updatedProfileHtml.match(/name="_csrf" value="([^"]+)"/)[1];
+
+        const changePwRes = await fetch(`${base}/profile/password`, {
+            method: 'POST',
+            headers: {
+                Cookie: `vault_token=${encodeURIComponent(activeCookie)}`,
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                _csrf: nextCsrf,
+                currentPassword: 'SujalMasterPassword!9',
+                newPassword: 'SujalNewMasterPassword!2027',
+                confirmPassword: 'SujalNewMasterPassword!2027',
+            }),
+        });
+        assert.equal(changePwRes.status, 200);
+        const changedPwHtml = await changePwRes.text();
+        assert.ok(changedPwHtml.includes('Master password updated.'));
+        activeCookie = extractCookieToken([changePwRes.headers.get('set-cookie')]);
+        const delCsrf = changedPwHtml.match(/name="_csrf" value="([^"]+)"/)[1];
+
+        // Existing encrypted item still decrypts using the NEW master password
+        const revealAfterPwChange = await fetch(`${base}/api/vault/${itemId}/reveal`, {
+            method: 'POST',
+            headers: {
+                Cookie: `vault_token=${encodeURIComponent(activeCookie)}`,
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': delCsrf,
+            },
+            body: JSON.stringify({ masterPassword: 'SujalNewMasterPassword!2027' }),
+        });
+        assert.equal(revealAfterPwChange.status, 200);
+        const revealedJson = await revealAfterPwChange.json();
+        assert.equal(revealedJson.password, 'StripePassword!99');
+
+        // Delete account requires typing DELETE + valid master password
+        const delBadConfirm = await fetch(`${base}/profile/delete`, {
+            method: 'POST',
+            redirect: 'manual',
+            headers: {
+                Cookie: `vault_token=${encodeURIComponent(activeCookie)}`,
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                _csrf: delCsrf,
+                confirmText: 'nope',
+                masterPassword: 'SujalNewMasterPassword!2027',
+            }),
+        });
+        assert.equal(delBadConfirm.status, 400);
+
+        const delOk = await fetch(`${base}/profile/delete`, {
+            method: 'POST',
+            redirect: 'manual',
+            headers: {
+                Cookie: `vault_token=${encodeURIComponent(activeCookie)}`,
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                _csrf: delCsrf,
+                confirmText: 'DELETE',
+                masterPassword: 'SujalNewMasterPassword!2027',
+            }),
+        });
+        assert.equal(delOk.status, 303);
+        assert.equal(delOk.headers.get('location'), '/login?deleted=1');
+        assert.equal(db._store.get('users').length, 0);
+        assert.equal(db._store.get('vault_items').length, 0);
+
+        const deletedNoticePage = await fetch(`${base}/login?deleted=1`);
+        assert.equal(deletedNoticePage.status, 200);
+        assert.ok((await deletedNoticePage.text()).includes('permanently deleted'));
 
         // 9. Static assets served
         const cssRes = await fetch(`${base}/style.css`);
