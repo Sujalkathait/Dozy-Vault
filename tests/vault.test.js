@@ -486,7 +486,9 @@ test('Web SSR + Express integration: cookie JWT, CSRF protection, lock screen, a
         const homeRes = await fetch(`${base}/`, { redirect: 'manual' });
         assert.equal(homeRes.status, 200);
         const homeHtml = await homeRes.text();
-        assert.ok(homeHtml.includes('Save passwords encrypted. Keep links locked.'));
+        assert.ok(homeHtml.includes('Keep passwords encrypted. Keep links locked.'));
+        assert.equal(homeHtml.includes('Create vault'), false);
+        assert.ok(homeHtml.includes('Create account'));
         assert.ok(homeHtml.includes('demo1234'));
         assert.ok(homeHtml.includes('Sujal Kathait'));
         assert.ok(homeHtml.includes('https://github.com/Sujalkathait/Dozy-Vault'));

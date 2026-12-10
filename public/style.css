@@ -258,7 +258,7 @@ textarea:focus-visible {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--ink-faint);
+    color: var(--ink-muted);
     margin-bottom: 16px;
 }
 
@@ -529,7 +529,7 @@ textarea:focus-visible {
     flex-shrink: 0;
     font-size: 0.72rem;
     font-weight: 500;
-    color: var(--ink-faint);
+    color: var(--ink-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
